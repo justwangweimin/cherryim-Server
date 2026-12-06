@@ -46,7 +46,7 @@ public interface ImUserApi {
 	 *
 	 * @param userRegisterVo im系统中user表需要的数据
 	 */
-    @PostMapping("/user/register")
+    @PostMapping("/anyUser/user/register")
     R<Boolean> register(@Valid @RequestBody UserRegisterVo userRegisterVo);
 
     @PostMapping("/user/bindOAuth")

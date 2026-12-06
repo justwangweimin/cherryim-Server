@@ -5,10 +5,10 @@ import cn.dev33.satoken.session.SaSession;
 import cn.dev33.satoken.temp.SaTempUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONObject;
-import cn.hutool.json.JSONUtil;
+import com.luohuo.basic.context.ContextConstants;
+import com.luohuo.basic.utils.TempTokenUtils;
 
 import java.util.List;
-
 public final class TokenCleanupUtils {
     private TokenCleanupUtils() {}
 
@@ -33,19 +33,29 @@ public final class TokenCleanupUtils {
         if (loginId == null) {
             return;
         }
+        List<String> keys;
         try {
-            List<String> keys = SaManager.getSaTokenDao().searchData("Token:temp-token:", "", 0, -1, false);
-            for (String key : keys) {
+            keys = SaManager.getSaTokenDao().searchData("Token:temp-token:", "", 0, -1, false);
+        } catch (Exception ignored) {
+            return;
+        }
+        for (String key : keys) {
+            // 单个令牌解析失败不能中断整轮清理
+            try {
                 Object val = SaManager.getSaTokenDao().get(key);
-                if (val != null) {
-                    JSONObject obj = JSONUtil.parseObj(val.toString());
-                    Long kUserId = obj.getLong("userId");
-                    if (kUserId != null && kUserId.toString().equals(String.valueOf(loginId))) {
-                        String rt = StrUtil.subAfter(key, "Token:temp-token:", true);
-                        SaTempUtil.deleteToken(rt);
-                    }
+                if (val == null) {
+                    continue;
                 }
-            }
-        } catch (Exception ignored) {}
+                JSONObject obj = TempTokenUtils.parse(val);
+                if (obj == null) {
+                    continue;
+                }
+                Long kUserId = obj.getLong(ContextConstants.JWT_KEY_USER_ID);
+                if (kUserId != null && kUserId.toString().equals(String.valueOf(loginId))) {
+                    String rt = StrUtil.subAfter(key, "Token:temp-token:", true);
+                    SaTempUtil.deleteToken(rt);
+                }
+            } catch (Exception ignored) {}
+        }
     }
 }

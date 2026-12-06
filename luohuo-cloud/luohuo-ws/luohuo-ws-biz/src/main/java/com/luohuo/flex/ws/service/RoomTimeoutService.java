@@ -43,6 +43,7 @@ import java.util.concurrent.TimeUnit;
 @RequiredArgsConstructor
 public class RoomTimeoutService {
     private final VideoChatService videoService;
+	@org.springframework.beans.factory.annotation.Qualifier("wsPushService")
 	private final PushService pushService;
 	private final RocketMQTemplate rocketMQTemplate;
 	private final RoomMetadataService roomMetadataService;

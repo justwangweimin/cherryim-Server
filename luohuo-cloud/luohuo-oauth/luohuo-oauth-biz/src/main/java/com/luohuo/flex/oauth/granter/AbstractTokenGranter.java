@@ -49,6 +49,7 @@ import com.luohuo.basic.exception.code.ResponseEnum;
 import com.luohuo.basic.utils.ArgumentAssert;
 import com.luohuo.basic.utils.SpringUtils;
 import com.luohuo.basic.utils.StrPool;
+import com.luohuo.basic.utils.TempTokenUtils;
 import com.luohuo.basic.utils.TreeUtil;
 import com.luohuo.flex.base.entity.tenant.DefUser;
 import com.luohuo.flex.base.entity.user.BaseEmployee;
@@ -456,7 +457,7 @@ public abstract class AbstractTokenGranter implements TokenGranter {
 
 		resultVO.setUid(uid);
 		obj.set(CLIENT_ID, clientId);
-		resultVO.setRefreshToken(SaTempUtil.createToken(obj.toString(), 2 * saTokenConfig.getTimeout()));
+		resultVO.setRefreshToken(SaTempUtil.createToken(TempTokenUtils.buildPayload(obj), 2 * saTokenConfig.getTimeout()));
 
 		try {
 			Object rtObj = tokenSession.get("refreshTokens");
@@ -572,20 +573,30 @@ public abstract class AbstractTokenGranter implements TokenGranter {
 				}
 			});
 
+			List<String> keys;
 			try {
-				List<String> keys = SaManager.getSaTokenDao().searchData("Token:temp-token:", "", 0, -1, false);
-				for (String key : keys) {
+				keys = SaManager.getSaTokenDao().searchData("Token:temp-token:", "", 0, -1, false);
+			} catch (Exception ignored) {
+				keys = java.util.Collections.emptyList();
+			}
+			for (String key : keys) {
+				// 单个令牌解析失败不能中断整轮清理
+				try {
 					Object val = SaManager.getSaTokenDao().get(key);
-					if (val != null) {
-						JSONObject obj = JSONUtil.parseObj(val.toString());
-						Long kUserId = obj.getLong("userId");
-						if (kUserId != null && kUserId.toString().equals(loginId.toString())) {
-							String token = StrUtil.subAfter(key, "Token:temp-token:", true);
-							SaTempUtil.deleteToken(token);
-						}
+					if (val == null) {
+						continue;
 					}
-				}
-			} catch (Exception ignored) {}
+					JSONObject obj = TempTokenUtils.parse(val);
+					if (obj == null) {
+						continue;
+					}
+					Long kUserId = obj.getLong(JWT_KEY_USER_ID);
+					if (kUserId != null && kUserId.toString().equals(loginId.toString())) {
+						String token = StrUtil.subAfter(key, "Token:temp-token:", true);
+						SaTempUtil.deleteToken(token);
+					}
+				} catch (Exception ignored) {}
+			}
 
 			// 5. 检查是否全部设备已退出
 			if(StpUtil.getTokenValueListByLoginId(loginId).isEmpty()){

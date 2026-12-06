@@ -40,7 +40,7 @@ import static java.util.concurrent.TimeUnit.SECONDS;
  * @author 乾乾
  */
 @Slf4j
-@Service
+@Service("wsPushService")
 public class PushService {
 	@Resource
 	private ThreadPoolProperties threadPoolProperties;

@@ -44,6 +44,7 @@ import java.util.stream.Collectors;
 public class VideoChatService {
 	private final OnlineService onlineService;
 	private final CachePlusOps cachePlusOps;
+	@org.springframework.beans.factory.annotation.Qualifier("wsPushService")
 	private final PushService pushService;
 	private final RoomMetadataService roomMetadataService;
 

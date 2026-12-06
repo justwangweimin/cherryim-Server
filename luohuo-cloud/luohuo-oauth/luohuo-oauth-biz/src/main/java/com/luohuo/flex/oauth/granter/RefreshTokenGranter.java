@@ -33,6 +33,7 @@ import com.luohuo.basic.exception.TokenExceedException;
 import com.luohuo.basic.exception.UnauthorizedException;
 import com.luohuo.basic.exception.code.ResponseEnum;
 import com.luohuo.basic.utils.SpringUtils;
+import com.luohuo.basic.utils.TempTokenUtils;
 import com.luohuo.flex.common.utils.ToolsUtil;
 import com.luohuo.flex.base.entity.tenant.DefUser;
 import com.luohuo.flex.base.service.tenant.DefUserService;
@@ -46,6 +47,7 @@ import com.luohuo.flex.oauth.vo.result.LoginResultVO;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.time.Duration;
 
 import static com.luohuo.basic.context.ContextConstants.*;
 
@@ -66,16 +68,53 @@ public class RefreshTokenGranter {
     private DefUserService defUserService;
     @Resource
     private ImUserApi imUserApi;
+    @Resource
+    private org.springframework.data.redis.core.StringRedisTemplate stringRedisTemplate;
+
+    /** 刷新令牌复用宽限期（秒）：同一刷新令牌在窗口内重复使用仍可成功 */
+    private static final long REFRESH_TOKEN_REPLAY_SECONDS = 60L;
+    private static final String REFRESH_TOKEN_REPLAY_PREFIX = "luohuo:refresh:replay:";
 
     public LoginResultVO refresh(String refreshToken) {
         // 1、验证
+        String replayKey = REFRESH_TOKEN_REPLAY_PREFIX + refreshToken;
         Object str = SaTempUtil.parseToken(refreshToken);
+        if (str != null) {
+            // 令牌一次性使用：吊销前先暂存其内容，给并发/重复刷新留一个短宽限窗口，
+            // 避免客户端多个请求同时刷新时，后到的请求被判定为"令牌已过期"。
+            // 注意：这里必须存 JSON 文本，不能存 str.toString()——
+            // 新格式读回的是 Map，toString() 得到的是 {k=v} 而非合法 JSON。
+            try {
+                JSONObject payload = TempTokenUtils.parse(str);
+                if (payload != null) {
+                    stringRedisTemplate.opsForValue()
+                            .set(replayKey, JSONUtil.toJsonStr(payload), Duration.ofSeconds(REFRESH_TOKEN_REPLAY_SECONDS));
+                }
+            } catch (Exception e) {
+                log.warn("暂存刷新令牌失败: {}", e.getMessage());
+            }
+        } else {
+            // 令牌已被使用过：宽限期内允许复用原内容，超过窗口则视为过期
+            try {
+                String cached = stringRedisTemplate.opsForValue().get(replayKey);
+                if (StrUtil.isNotBlank(cached)) {
+                    str = cached;
+                }
+            } catch (Exception e) {
+                log.warn("读取刷新令牌缓存失败: {}", e.getMessage());
+            }
+        }
 		SaTempUtil.deleteToken(refreshToken);
 
-        JSONObject obj = JSONUtil.parseObj(str);
+        // 兼容解析：既支持新格式（裸 JSON / Map），也支持历史遗留的外层带引号 JSON
+        JSONObject obj = TempTokenUtils.parse(str);
+        if (obj == null) {
+            log.warn("刷新令牌内容无法解析: token={}", refreshToken);
+            throw TokenExceedException.expired();
+        }
         Long userId = obj.getLong(JWT_KEY_USER_ID);
         log.info("token={},obj={}", refreshToken, obj);
-        if (str == null || userId == null) {
+        if (userId == null) {
 			throw TokenExceedException.expired();
         }
         DefUser defUser = defUserService.getByIdCache(userId);
@@ -113,8 +152,6 @@ public class RefreshTokenGranter {
 
         // 清理当前会话下历史刷新令牌，避免重复与残留
         clearSessionRefreshTokens(tokenSession);
-        // 统一策略：全局清理该用户历史临时token，确保刷新后仅保留最新的一枚
-        deleteTempTokensByLoginId(userId);
 
         if (topCompanyId != null) {
             tokenSession.set(JWT_KEY_TOP_COMPANY_ID, topCompanyId);
@@ -147,7 +184,10 @@ public class RefreshTokenGranter {
         resultVO.setExpire(StpUtil.getTokenTimeout());
 		resultVO.setClient(device);
 		resultVO.setUid(uid);
-        resultVO.setRefreshToken(SaTempUtil.createToken(obj.toString(), 2 * saTokenConfig.getTimeout()));
+        // 先生成新令牌，再清理历史令牌：
+        // 若先清理后创建，并发刷新时后到的请求会把先到请求刚生成的令牌删掉，
+        // 客户端下次刷新即报"token过期，刷新token失败"。
+        resultVO.setRefreshToken(SaTempUtil.createToken(TempTokenUtils.buildPayload(obj), 2 * saTokenConfig.getTimeout()));
 		try {
 			List<String> refreshTokens = new ArrayList<>();
 			refreshTokens.add(resultVO.getRefreshToken());
@@ -155,6 +195,9 @@ public class RefreshTokenGranter {
 		} catch (Exception e) {
             log.error(e.getMessage(), e);
         }
+        // 统一策略：全局清理该用户历史临时token，确保刷新后仅保留最新的一枚。
+        // 保留窗口内的令牌（本次及并发请求刚生成的）不会被清理。
+        deleteTempTokensByLoginId(userId);
         return resultVO;
     }
 
@@ -230,21 +273,36 @@ public class RefreshTokenGranter {
         if (loginId == null) {
             return;
         }
+        List<String> keys;
         try {
-            List<String> keys = SaManager.getSaTokenDao().searchData("Token:temp-token:", "", 0, -1, false);
-            for (String key : keys) {
-                Object val = SaManager.getSaTokenDao().get(key);
-                if (val != null) {
-                    JSONObject obj = JSONUtil.parseObj(val.toString());
-                    Long kUserId = obj.getLong("userId");
-                    if (kUserId != null && kUserId.toString().equals(String.valueOf(loginId))) {
-                        String rt = StrUtil.subAfter(key, "Token:temp-token:", true);
-                        SaTempUtil.deleteToken(rt);
-                    }
-                }
-            }
+            keys = SaManager.getSaTokenDao().searchData("Token:temp-token:", "", 0, -1, false);
         } catch (Exception e) {
             log.error(e.getMessage(), e);
+            return;
+        }
+        for (String key : keys) {
+            // 单个令牌解析失败不能中断整轮清理，否则历史坏值会一直堆积
+            try {
+                Object val = SaManager.getSaTokenDao().get(key);
+                if (val == null) {
+                    continue;
+                }
+                JSONObject obj = TempTokenUtils.parse(val);
+                if (obj == null) {
+                    continue;
+                }
+                Long kUserId = obj.getLong(JWT_KEY_USER_ID);
+                if (kUserId != null && kUserId.toString().equals(String.valueOf(loginId))) {
+                    // 保留窗口内的令牌不清理，避免并发刷新时删掉对方刚生成的令牌
+                    if (TempTokenUtils.isFresh(obj)) {
+                        continue;
+                    }
+                    String rt = StrUtil.subAfter(key, "Token:temp-token:", true);
+                    SaTempUtil.deleteToken(rt);
+                }
+            } catch (Exception e) {
+                log.warn("清理临时令牌失败, key={}: {}", key, e.getMessage());
+            }
         }
     }
 

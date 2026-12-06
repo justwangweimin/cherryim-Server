@@ -36,6 +36,7 @@ import static com.luohuo.flex.model.enums.WSReqTypeEnum.SCREEN_SHARING;
 @RequiredArgsConstructor
 public class QualityMonitorProcessor implements MessageProcessor {
 	private final VideoChatService videoService;
+	@org.springframework.beans.factory.annotation.Qualifier("wsPushService")
 	private final PushService pushService;
 
     public boolean supports(WSBaseReq req) {

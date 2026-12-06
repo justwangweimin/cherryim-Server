@@ -18,7 +18,7 @@ import java.util.concurrent.ThreadPoolExecutor;
  *
  * @author nyh
  */
-@Configuration
+@Configuration("wsThreadPoolConfig")
 @EnableAsync
 public class ThreadPoolConfig {
     /**
@@ -37,23 +37,6 @@ public class ThreadPoolConfig {
 						.setNameFormat("room-timeout-%d")
 						.build());
 	}
-
-    @Bean(LUOHUO_EXECUTOR)
-    @Primary
-    public Executor luohuoExecutor() {
-        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
-        // 线程池优雅停机
-        executor.setWaitForTasksToCompleteOnShutdown(true);
-        executor.setCorePoolSize(10);
-        executor.setMaxPoolSize(10);
-        executor.setQueueCapacity(200);
-        executor.setThreadNamePrefix("luohuo-executor-");
-        // 满了调用线程执行，认为重要任务
-        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
-        executor.setThreadFactory(new MyThreadFactory(executor));
-        executor.initialize();
-        return ReactiveContextUtil.getContextAwareExecutor(executor);
-    }
 
     @Bean(WS_EXECUTOR)
     public Executor websocketExecutor() {

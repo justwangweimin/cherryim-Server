@@ -20,6 +20,7 @@ import org.slf4j.MDC;
 import org.springframework.web.method.HandlerMethod;
 import com.luohuo.basic.context.ContextConstants;
 import com.luohuo.basic.context.ContextUtil;
+import com.luohuo.basic.utils.StrPool;
 import com.luohuo.flex.common.properties.IgnoreProperties;
 
 import java.util.List;
@@ -46,6 +47,15 @@ public class AuthenticationSaInterceptor extends SaInterceptor {
         this.defResourceFacade = defResourceFacade;
         this.ignoreProperties = ignoreProperties;
         this.auth = handler -> {
+            // 单体部署下，服务间调用（Feign）本质是本机 HTTP 回环请求。
+            // 此时原始请求的 SaToken 上下文不会跨线程传递，若不放行会被误判为"未登录"，
+            // 导致注册、登录、刷新令牌等链路在内部调用环节中断。
+            if (StrUtil.equals(StrPool.TRUE,
+                    SaHolder.getRequest().getHeader(ContextConstants.FEIGN))) {
+                log.debug("内部服务调用放行 path={}", SaHolder.getRequest().getRequestPath());
+                return;
+            }
+
             Map<String, Set<String>> anyUser = ignoreProperties.buildAnyUser();
             // 验证token 排除掉需要租户ID，但不需要登录
             SaRouter
@@ -71,6 +81,20 @@ public class AuthenticationSaInterceptor extends SaInterceptor {
                         return false;
                     })
                     .check(r -> StpUtil.checkLogin());
+
+            // IM 端用户的 uid 是 im_user.id，与后台 base_employee.id 不是同一套 ID 命名空间；
+            // 且 IM 业务接口（/room/**、/chat/** 等）本就不在后台 def_resource_api 的 URI 权限码体系内。
+            // 若对 IM 用户沿用"未配置 URI 一律拒绝"规则，所有 IM 账号都会因查不到后台角色而被判无权限。
+            // 因此：IM 用户只做登录校验，跳过后台 URI 权限体系（allApi 中配置的后台接口仍照常校验）。
+            boolean isImUser = false;
+            try {
+                Object systemTypeObj = StpUtil.getTokenSession().get(ContextConstants.JWT_KEY_SYSTEM_TYPE);
+                if (systemTypeObj instanceof Number && ((Number) systemTypeObj).intValue() == 2) {
+                    isImUser = true;
+                }
+            } catch (Exception ignored) {
+                // 取不到会话上下文时按后台用户处理，保持原有严格校验行为
+            }
 
             // 接口权限
             Map<String, Set<String>> anyone = ignoreProperties.buildAnyone();
@@ -105,7 +129,9 @@ public class AuthenticationSaInterceptor extends SaInterceptor {
             });
 
 
-            if (!ignoreProperties.getNotConfigUriAllow()) {
+            // IM 用户跳过"未配置 URI 一律拒绝"检查：IM 接口不在后台权限码表中，
+            // 但对 IM 用户而言，只要通过登录校验即可访问自己的业务接口。
+            if (!isImUser && !ignoreProperties.getNotConfigUriAllow()) {
                 String path = SaHolder.getRequest().getRequestPath();
                 String method = SaHolder.getRequest().getMethod();
 
@@ -160,6 +186,19 @@ public class AuthenticationSaInterceptor extends SaInterceptor {
             log.debug("access filter not execute");
             return;
         }
+
+        // 内部服务调用没有 token，仅还原租户上下文即可
+        if (StrUtil.equals(StrPool.TRUE, WebUtils.getHeader(request, ContextConstants.FEIGN))) {
+            String tenantId = WebUtils.getHeader(request, ContextConstants.HEADER_TENANT_ID);
+            if (StringUtils.isNotEmpty(tenantId)) {
+                ContextUtil.setTenantId(Long.parseLong(tenantId));
+            } else {
+                // 部分内部调用未透传租户头，单体部署只有默认租户，兜底使用内置租户
+                ContextUtil.setTenantId(Long.parseLong(ContextConstants.BUILT_IN_TENANT_ID_STR));
+            }
+            return;
+        }
+
         SaSession tokenSession = StpUtil.getTokenSession();
         Long userId = (Long) tokenSession.getLoginId();
         Long topCompanyId = (Long) tokenSession.get(JWT_KEY_TOP_COMPANY_ID);

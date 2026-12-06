@@ -834,8 +834,34 @@ public abstract class BaseRedis {
 					"end ";
 
 	public Long inc(String key, int time, TimeUnit unit) {
-		RedisScript<Long> redisScript = new DefaultRedisScript<>(LUA_INCR_EXPIRE, Long.class);
-		return stringRedisTemplate.execute(redisScript, Collections.singletonList(key), String.valueOf(unit.toSeconds(time)));
+		long seconds = unit.toSeconds(time);
+		// Redis 的 SETEX 要求过期时间为正整数：业务传入 0 表示"永不过期"，此时不设置过期时间。
+		// 另外，历史数据或序列化方式差异可能把计数存成带引号的字符串（如 "\"2\""），
+		// 直接 INCR 会报 "value is not an integer"，这里统一做规范化处理。
+		String lua = "local key,ttl=KEYS[1],tonumber(ARGV[1]) \n" +
+				"local v=redis.call('GET',key) \n" +
+				"if v then \n" +
+				"  local n=tonumber(v) \n" +
+				"  if not n then \n" +
+				"    local s=string.gsub(v,'[^%d%-]','') \n" +
+				"    n=tonumber(s) \n" +
+				"  end \n" +
+				"  if not n then \n" +
+				"    redis.call('SET',key,1) \n" +
+				"    if ttl and ttl>0 then redis.call('EXPIRE',key,ttl) end \n" +
+				"    return 1 \n" +
+				"  end \n" +
+				"  n=n+1 \n" +
+				"  redis.call('SET',key,n) \n" +
+				"  if ttl and ttl>0 then redis.call('EXPIRE',key,ttl) end \n" +
+				"  return n \n" +
+				"else \n" +
+				"  redis.call('SET',key,1) \n" +
+				"  if ttl and ttl>0 then redis.call('EXPIRE',key,ttl) end \n" +
+				"  return 1 \n" +
+				"end ";
+		RedisScript<Long> redisScript = new DefaultRedisScript<>(lua, Long.class);
+		return stringRedisTemplate.execute(redisScript, Collections.singletonList(key), String.valueOf(seconds));
 	}
 
     /**

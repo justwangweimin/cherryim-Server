@@ -56,7 +56,7 @@ public class SessionManager {
 
 	@Resource
 	private ThreadPoolProperties threadPoolProperties;
-	@Resource
+	@Resource(name = "wsPushService")
 	private PushService pushService;
 
 	// 线程池实例数组（按节点分片）

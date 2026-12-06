@@ -47,6 +47,11 @@
         </dependency>
         <dependency>
             <groupId>com.luohuo.flex</groupId>
+            <artifactId>luohuo-ws-biz</artifactId>
+            <version>${luohuo-project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.luohuo.flex</groupId>
             <artifactId>luohuo-login-user-resolver</artifactId>
             <version>${luohuo-project.version}</version>
         </dependency>

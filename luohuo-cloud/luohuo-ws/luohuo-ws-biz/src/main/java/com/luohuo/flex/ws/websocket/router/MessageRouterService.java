@@ -23,7 +23,7 @@ import java.util.List;
 @Component
 @RocketMQMessageListener(topic = MqConstant.PUSH_TOPIC, consumerGroup = MqConstant.PUSH_GROUP, messageModel = MessageModel.CLUSTERING)
 public class MessageRouterService implements RocketMQListener<RouterPushDTO> {
-	@Resource
+	@Resource(name = "wsPushService")
 	private PushService pushService;
 
 	@Override

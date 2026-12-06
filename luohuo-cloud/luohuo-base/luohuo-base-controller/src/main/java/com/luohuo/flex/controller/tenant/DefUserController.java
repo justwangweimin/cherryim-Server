@@ -32,6 +32,7 @@ import com.luohuo.basic.base.controller.SuperExcelController;
 import com.luohuo.basic.base.request.PageParams;
 import com.luohuo.basic.interfaces.echo.EchoService;
 import com.luohuo.basic.utils.DateUtils;
+import com.luohuo.basic.utils.TempTokenUtils;
 import com.luohuo.flex.base.entity.tenant.DefUser;
 import com.luohuo.flex.base.service.tenant.DefUserService;
 import com.luohuo.flex.base.vo.query.tenant.DefUserExcelVO;
@@ -214,21 +215,32 @@ public class DefUserController extends SuperExcelController<DefUserService, Long
         if (loginId == null) {
             return;
         }
+        List<String> keys;
         try {
-            List<String> keys = SaManager.getSaTokenDao().searchData("Token:temp-token:", "", 0, -1, false);
-            for (String key : keys) {
-                Object val = SaManager.getSaTokenDao().get(key);
-                if (val != null) {
-                    JSONObject obj = JSONUtil.parseObj(val.toString());
-                    Long kUserId = obj.getLong("userId");
-                    if (kUserId != null && kUserId.toString().equals(String.valueOf(loginId))) {
-                        String rt = StrUtil.subAfter(key, "Token:temp-token:", true);
-                        SaTempUtil.deleteToken(rt);
-                    }
-                }
-            }
+            keys = SaManager.getSaTokenDao().searchData("Token:temp-token:", "", 0, -1, false);
         } catch (Exception e) {
             log.error(e.getMessage(), e);
+            return;
+        }
+        for (String key : keys) {
+            // 单个令牌解析失败不能中断整轮清理
+            try {
+                Object val = SaManager.getSaTokenDao().get(key);
+                if (val == null) {
+                    continue;
+                }
+                JSONObject obj = TempTokenUtils.parse(val);
+                if (obj == null) {
+                    continue;
+                }
+                Long kUserId = obj.getLong(com.luohuo.basic.context.ContextConstants.JWT_KEY_USER_ID);
+                if (kUserId != null && kUserId.toString().equals(String.valueOf(loginId))) {
+                    String rt = StrUtil.subAfter(key, "Token:temp-token:", true);
+                    SaTempUtil.deleteToken(rt);
+                }
+            } catch (Exception e) {
+                log.warn("清理临时令牌失败, key={}: {}", key, e.getMessage());
+            }
         }
     }
 

@@ -26,6 +26,7 @@ import com.luohuo.basic.database.mybatis.conditions.query.LbQueryWrap;
 import com.luohuo.basic.exception.BizException;
 import com.luohuo.basic.utils.ArgumentAssert;
 import com.luohuo.basic.utils.BeanPlusUtil;
+import com.luohuo.basic.utils.TempTokenUtils;
 import com.luohuo.flex.base.entity.tenant.DefUser;
 import com.luohuo.flex.base.manager.tenant.DefUserManager;
 import com.luohuo.flex.base.service.tenant.AccountGenerator;
@@ -224,20 +225,30 @@ public class DefUserServiceImpl extends SuperCacheServiceImpl<DefUserManager, Lo
         // 演示环境专用标识，用于WriteInterceptor拦截器判断演示环境需要禁止用户执行sql，若您无需搭建演示环境，可以删除下面一行代码
         ContextUtil.setStop();
         if (Boolean.FALSE.equals(state) && id != null) {
+            List<String> keys;
             try {
-               List<String> keys = SaManager.getSaTokenDao().searchData("Token:temp-token:", "", 0, -1, false);
-                for (String key : keys) {
+                keys = SaManager.getSaTokenDao().searchData("Token:temp-token:", "", 0, -1, false);
+            } catch (Exception ignored) {
+                keys = java.util.Collections.emptyList();
+            }
+            for (String key : keys) {
+                // 单个令牌解析失败不能中断整轮清理
+                try {
                     Object val = SaManager.getSaTokenDao().get(key);
-                    if (val != null) {
-                        JSONObject obj = JSONUtil.parseObj(val.toString());
-                        Long kUserId = obj.getLong("userId");
-                        if (kUserId != null && kUserId.equals(id)) {
-                            String rt = StrUtil.subAfter(key, "Token:temp-token:", true);
-                            SaTempUtil.deleteToken(rt);
-                        }
+                    if (val == null) {
+                        continue;
                     }
-                }
-            } catch (Exception ignored) {}
+                    JSONObject obj = TempTokenUtils.parse(val);
+                    if (obj == null) {
+                        continue;
+                    }
+                    Long kUserId = obj.getLong(com.luohuo.basic.context.ContextConstants.JWT_KEY_USER_ID);
+                    if (kUserId != null && kUserId.equals(id)) {
+                        String rt = StrUtil.subAfter(key, "Token:temp-token:", true);
+                        SaTempUtil.deleteToken(rt);
+                    }
+                } catch (Exception ignored) {}
+            }
         }
         return superManager.updateById(DefUser.builder().state(state).id(id).build());
     }

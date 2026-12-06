@@ -31,6 +31,7 @@ import static com.luohuo.flex.model.enums.WSReqTypeEnum.*;
 @RequiredArgsConstructor
 public class RoomAdminProcessor implements MessageProcessor {
 	private final VideoChatService videoService;
+	@org.springframework.beans.factory.annotation.Qualifier("wsPushService")
 	private final PushService pushService;
 	private final RoomTimeoutService roomTimeoutService;
 

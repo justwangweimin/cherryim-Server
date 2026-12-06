@@ -24,6 +24,6 @@ public interface MsgApi {
      * @return
      */
     @Operation(summary = "根据模板发送消息", description = "根据模板发送消息")
-    @PostMapping("/extendMsg/anyUser/sendByTemplate")
+    @PostMapping("/anyUser/extendMsg/sendByTemplate")
     R<Boolean> sendByTemplate(@RequestBody ExtendMsgSendVO data);
 }

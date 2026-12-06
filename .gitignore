@@ -38,3 +38,7 @@ docker/store/**
 docker/console/**
 docker/minio/**
 docker/redis/**
+
+### 本地构建日志（非源码）###
+*.log
+build-status.txt

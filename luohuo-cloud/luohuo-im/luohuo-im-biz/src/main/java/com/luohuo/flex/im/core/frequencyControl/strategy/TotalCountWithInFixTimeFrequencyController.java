@@ -2,6 +2,7 @@ package com.luohuo.flex.im.core.frequencyControl.strategy;
 
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import com.luohuo.basic.cache.repository.CachePlusOps;
 import com.luohuo.flex.im.core.frequencyControl.constant.FrequencyControlConstant;
@@ -23,6 +24,17 @@ public class TotalCountWithInFixTimeFrequencyController extends AbstractFrequenc
 
 	@Resource
 	private CachePlusOps cachePlusOps;
+
+	/**
+	 * 固定窗口计数由 cachePlusOps.inc() 通过 stringRedisTemplate 的 Lua 脚本写入，
+	 * Redis 里的 value 是纯数字字符串（如 "1"），并非 Protostuff 序列化字节。
+	 * 因此读取必须走 StringRedisTemplate，不能用 mGet(..., Integer.class) 走
+	 * ProtoStuffSerializer，否则纯数字会被当成 protobuf 解析并抛
+	 * "Truncated / Index 1 out of bounds for length 1"，导致整个接口返回「系统繁忙」。
+	 */
+	@Resource
+	private StringRedisTemplate stringRedisTemplate;
+
     /**
      * 是否达到限流阈值 子类实现 每个子类都可以自定义自己的限流逻辑判断
      *
@@ -31,12 +43,22 @@ public class TotalCountWithInFixTimeFrequencyController extends AbstractFrequenc
      */
     @Override
     protected boolean reachRateLimit(Map<String, FixedWindowDTO> frequencyControlMap) {
-        //批量获取redis统计的值
+        // 批量读取：计数由 inc() 以纯数字字符串写入，必须用 StringRedisTemplate 读取，
+        // 保持读写序列化格式一致（mGet 会走 ProtoStuff 反序列化导致 Truncated）。
         List<String> frequencyKeys = new ArrayList<>(frequencyControlMap.keySet());
-        List<Integer> countList = cachePlusOps.mGet(frequencyKeys, Integer.class);
+        List<String> rawCounts = stringRedisTemplate.opsForValue().multiGet(frequencyKeys);
         for (int i = 0; i < frequencyKeys.size(); i++) {
             String key = frequencyKeys.get(i);
-            Integer count = countList.get(i);
+            String raw = (rawCounts == null) ? null : rawCounts.get(i);
+            Integer count = null;
+            if (raw != null) {
+                try {
+                    count = Integer.valueOf(raw);
+                } catch (NumberFormatException e) {
+                    // 历史脏数据：当成未命中，不让单个坏值中断整个频控判断
+                    log.warn("frequencyControl invalid count key:{}, value:{}", key, raw);
+                }
+            }
             int frequencyControlCount = frequencyControlMap.get(key).getCount();
             if (Objects.nonNull(count) && count >= frequencyControlCount) {
                 //频率超过了

@@ -19,7 +19,9 @@ import java.util.stream.Collectors;
 public class UserRoleDao extends ServiceImpl<UserRoleMapper, UserRole> {
 
 	public Set<Long> listByUid(Long uid) {
+		// 必须查询 role_id：原实现 select/map 都错用 getUid()，导致返回的集合里
+		// 装的是 uid 自身而非角色 id，hasRole() 因此永远无法正确判断用户角色。
 		return lambdaQuery()
-				.eq(UserRole::getUid, uid).select(UserRole::getUid).list().stream().map(UserRole::getUid).collect(Collectors.toSet());
+				.eq(UserRole::getUid, uid).select(UserRole::getRoleId).list().stream().map(UserRole::getRoleId).collect(Collectors.toSet());
 	}
 }

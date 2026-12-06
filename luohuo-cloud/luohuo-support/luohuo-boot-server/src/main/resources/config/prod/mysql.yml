@@ -114,7 +114,7 @@ spring:
 
 mybatis-plus:
   mapper-locations:
-    - classpath*:mapper_**/**/*Mapper.xml
+    - classpath*:mapper**/**/**/*Mapper.xml
   #实体扫描，多个package用逗号或者分号分隔
   typeAliasesPackage: com.luohuo.flex.*.entity;com.luohuo.basic.database.mybatis.typehandler
   typeEnumsPackage: com.luohuo.flex.*.enumeration

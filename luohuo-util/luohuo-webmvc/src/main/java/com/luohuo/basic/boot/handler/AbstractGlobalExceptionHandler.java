@@ -1,6 +1,8 @@
 package com.luohuo.basic.boot.handler;
 
 import cn.dev33.satoken.exception.NotLoginException;
+import cn.dev33.satoken.exception.NotPermissionException;
+import cn.dev33.satoken.exception.NotRoleException;
 import cn.dev33.satoken.exception.SaTokenException;
 import cn.hutool.core.util.StrUtil;
 import com.luohuo.basic.base.R;
@@ -65,6 +67,17 @@ public abstract class AbstractGlobalExceptionHandler {
     public R<?> bizException(BizException ex) {
         log.warn("BizException:", ex);
         return R.result(ex.getCode(), null, ex.getMessage()).setPath(getPath());
+    }
+
+    /**
+     * 权限不足（角色/权限校验失败）。
+     * 必须优先于下面的 SaTokenException 兜底 handler 匹配，否则会被误映射成 406「token已过期」，
+     * 导致客户端误判为登录态失效、陷入反复刷新 token 的死循环。
+     */
+    @ExceptionHandler({NotPermissionException.class, NotRoleException.class})
+    public R<?> handlerNotPermissionException(SaTokenException e) {
+        log.warn("权限不足:", e);
+        return R.result(ResponseEnum.FORBIDDEN.getCode(), null, "权限不足，请联系管理员开通相应权限").setPath(getPath());
     }
 
     @ExceptionHandler(SaTokenException.class)

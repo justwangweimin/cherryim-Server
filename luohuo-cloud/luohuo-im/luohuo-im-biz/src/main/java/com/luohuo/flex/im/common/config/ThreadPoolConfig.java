@@ -16,7 +16,7 @@ import java.util.concurrent.ThreadPoolExecutor;
  *
  * @author nyh
  */
-@Configuration
+@Configuration("imThreadPoolConfig")
 @EnableAsync
 public class ThreadPoolConfig {
     /**
