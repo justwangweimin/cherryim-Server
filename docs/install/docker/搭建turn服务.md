@@ -57,7 +57,7 @@ make install
 ```bash
 # 生成
 
-turnadmin -a -u chr -p 11111 -r hulaspark.com
+turnadmin -a -u chr -p 11111 -r cherryim.com
 ```
 
 ### 4. 创建 [turnserver.conf](turn/turnserver.conf) 配置文件
@@ -73,7 +73,7 @@ vi /usr/local/etc/turnserver.conf
 ```bash
 # 执行命令
 
-turnserver -a -o -f -r hulaspark.com
+turnserver -a -o -f -r cherryim.com
 ```
 
 ### 6. 测试服务

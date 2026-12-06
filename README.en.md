@@ -1,5 +1,5 @@
 <p align="center">
-  <img width="350px" height="150px" src="preview/hula.png" />
+  <img width="350px" height="150px" src="preview/cherryim.png" />
 </p>
 
 <p align="center">An instant messaging system server built with Spring Cloud, Spring Boot 4, Netty, MyBatis-Plus and RocketMQ</p>
@@ -18,23 +18,23 @@
 </div>
 
 <p align="center">
-  gitee：<a href="https://gitee.com/HulaSpark/HuLa-Server/stargazers"><img src="https://gitee.com/HulaSpark/HuLa-Server/badge/star.svg?theme=gvp" alt="star"></a>
-  github：<a href="https://github.com/HulaSpark/HuLa-Server/stargazers"><img src="https://img.shields.io/github/stars/HulaSpark/HuLa-Server" alt="star"></a>
-  gitcode：<a href="https://gitcode.com/HuLaSpark/HuLa-Server"><img src="https://gitcode.com/HuLaSpark/HuLa-Server/star/badge.svg" alt="star"></a>
+  gitee：<a href="https://CHERRYIM_PROTECT_UPSTREAM_gi2/CherryIM-Server/stargazers"><img src="https://CHERRYIM_PROTECT_UPSTREAM_gi2/CherryIM-Server/badge/star.svg?theme=gvp" alt="star"></a>
+  github：<a href="https://CHERRYIM_PROTECT_UPSTREAM_gh2/CherryIM-Server/stargazers"><img src="https://img.shields.io/github/stars/CherryIM/CherryIM-Server" alt="star"></a>
+  gitcode：<a href="https://gitcode.com/CherryIM/CherryIM-Server"><img src="https://gitcode.com/CherryIM/CherryIM-Server/star/badge.svg" alt="star"></a>
 </p>
 <p align="center">
   WeChat: <img src="https://img.shields.io/badge/cy2439646234-07C160?logo=wechat&logoColor=fff">
 </p>
 
 <p align="center">
-  🖥️ Client：<a href="https://github.com/HulaSpark/HuLa">github HuLa</a> | <a href="https://gitee.com/HulaSpark/HuLa">gitee HuLa</a>
+  🖥️ Client：<a href="https://CHERRYIM_PROTECT_UPSTREAM_gh2/CherryIM">github CherryIM</a> | <a href="https://CHERRYIM_PROTECT_UPSTREAM_gi2/CherryIM">gitee CherryIM</a>
 </p>
 
 <p align="center">English | <a href="README.md">中文</a></p>
 
 ## Project Introduction
 
-HuLa-Server is a high-performance instant messaging system server built with Spring Cloud, Spring Boot 4, Netty, MyBatis-Plus and RocketMQ. It adopts a microservice architecture design, providing high-performance real-time communication capabilities, supporting core features such as private chat, group chat, and message push. The system has high scalability and reliability, suitable for various instant messaging scenarios.
+CherryIM-Server is a high-performance instant messaging system server built with Spring Cloud, Spring Boot 4, Netty, MyBatis-Plus and RocketMQ. It adopts a microservice architecture design, providing high-performance real-time communication capabilities, supporting core features such as private chat, group chat, and message push. The system has high scalability and reliability, suitable for various instant messaging scenarios.
 
 ## Technology Stack
 
@@ -100,8 +100,8 @@ Under continuous development...
 
 ## Thanks to all contributors!
 
-<a href="https://github.com/HuLaSpark/HuLa-Server/graphs/contributors">
-  <img src="https://opencollective.com/HuLaSpark/contributors.svg?width=890" />
+<a href="https://CHERRYIM_PROTECT_UPSTREAM_gh/CherryIM-Server/graphs/contributors">
+  <img src="https://opencollective.com/CherryIM/contributors.svg?width=890" />
 </a>
 
 ## Disclaimer
@@ -114,16 +114,16 @@ Under continuous development...
 
 **The final interpretation right of this disclaimer belongs to the developer**
 
-## Sponsor HuLa
-If you find HuLa helpful, welcome to sponsor HuLa. Your support is our motivation to keep moving forward
+## Sponsor CherryIM
+If you find CherryIM helpful, welcome to sponsor CherryIM. Your support is our motivation to keep moving forward
 
 ## 🚀 Application Upgrade Sponsor
 
-<a href="https://infistar.cc/register?aff=R5GA55AM&amp;ref_source=link"><img src="preview/infistar-banner-en.svg" alt="HuLa × Infistar.cc" width="100%" /></a>
+<a href="https://infistar.cc/register?aff=R5GA55AM&amp;ref_source=link"><img src="preview/infistar-banner-en.svg" alt="CherryIM × Infistar.cc" width="100%" /></a>
 
-**Sponsored: HuLa × Infistar.cc | Claude, GPT, Gemini, Grok, DeepSeek &amp; more with one key, at a fraction of official prices**<br>
+**Sponsored: CherryIM × Infistar.cc | Claude, GPT, Gemini, Grok, DeepSeek &amp; more with one key, at a fraction of official prices**<br>
 💥 Up to 99% off; ✅ official channels and genuine models; ⚡ 1,000+ redundant routes with automatic failover; 🧩 200+ models from 16 brands; 🏆 recommended by 100+ top open-source projects.<br>
-🎯 Try Claude and GPT in HuLa AI Chat with one key; 🎁 HuLa users who [sign up through this link](https://infistar.cc/register?aff=R5GA55AM&amp;ref_source=link) receive CNY 5 in credit.
+🎯 Try Claude and GPT in CherryIM AI Chat with one key; 🎁 CherryIM users who [sign up through this link](https://infistar.cc/register?aff=R5GA55AM&amp;ref_source=link) receive CNY 5 in credit.
 
 > **Sponsored (AI Chat recommendation, disabled by default)**<br>
 > [Infistar.cc | Use Claude, GPT, Gemini &amp; more with one key. Sign up for CNY 5 in credit](https://infistar.cc/register?aff=R5GA55AM&amp;ref_source=link)
@@ -134,7 +134,7 @@ If you find HuLa helpful, welcome to sponsor HuLa. Your support is our motivatio
 <img src="preview/zfb.png" width="260" height="280" alt="赞助码" style="border-radius: 12px; margin-left: 40px" />
 </div>
 
-## HuLa Community Discussion Group
+## CherryIM Community Discussion Group
 <img src="preview/wx.png" width="260" height="300" alt="微信群二维码" style="border-radius: 12px;" />
 
 ## Sponsor List

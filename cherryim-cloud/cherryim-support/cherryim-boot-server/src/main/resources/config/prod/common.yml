@@ -1,0 +1,32 @@
+cherryim:
+  generator:
+    outputDir: /Users/cherryim/gitlab/cherryim-boot-pro-column
+    frontOutputDir: /Users/cherryim/gitlab/cherryim-web-pro
+    frontSoyOutputDir: /Users/cherryim/gitlab/cherryim-web-pro-soybean
+    frontVben5OutputDir: /Users/cherryim/github/cherryim-web-vben-max/apps/web-antd
+    # 作者
+    author: qianqian
+    # 默认项目
+    projectType: BOOT
+  # 接口免认证/免鉴权白名单（缺失时 anyUser、anyTenant 类接口会被拦截为"未登录"）
+  ignore:
+    authEnabled: true
+    caseSensitive: false
+    notConfigUriAllow: false
+    anyone:       # 需要登录 + 需要租户，但不校验 URI 权限
+      ALL:
+        - /*/anyone/**
+        - /anyone/**
+    anyUser:      # 需要租户，不需要登录，不校验 URI 权限
+      ALL:
+        - /*/anyUser/**
+        - /anyUser/**
+    anyTenant:    # 不需要租户，不需要登录，不校验 URI 权限
+      ALL:
+        - /*/anyTenant/**
+        - /anyTenant/**
+  system:
+    # 演示环境启用
+    notAllowWrite: true
+server:
+  port: 28760

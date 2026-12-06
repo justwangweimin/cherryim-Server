@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <groupId>com.cherryim.flex</groupId>
+        <artifactId>cherryim-dependencies-parent</artifactId>
+        <version>3.0.9</version>
+        <relativePath>../cherryim-dependencies-parent/pom.xml</relativePath>
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+
+    <artifactId>cherryim-oauth</artifactId>
+    <name>${project.artifactId}</name>
+    <description>认证服务-处理登录认证，颁发令牌，依赖base服务</description>
+    <packaging>pom</packaging>
+    <modules>
+        <module>cherryim-oauth-facade</module>
+        <module>cherryim-oauth-entity</module>
+        <module>cherryim-oauth-controller</module>
+        <module>cherryim-oauth-biz</module>
+        <module>cherryim-oauth-server</module>
+    </modules>
+
+</project>

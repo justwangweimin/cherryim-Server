@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <groupId>com.cherryim.flex</groupId>
+        <artifactId>cherryim-dependencies-parent</artifactId>
+        <version>3.0.9</version>
+        <relativePath>../cherryim-dependencies-parent/pom.xml</relativePath>
+    </parent>
+
+    <groupId>com.cherryim.flex</groupId>
+    <artifactId>cherryim-public</artifactId>
+
+    <modelVersion>4.0.0</modelVersion>
+    <packaging>pom</packaging>
+    <name>${project.artifactId}</name>
+    <description>业务相关公共模块</description>
+    <modules>
+        <module>cherryim-model</module>
+        <module>cherryim-config-sdk</module>
+        <module>cherryim-common</module>
+        <module>cherryim-database-mode</module>
+        <module>cherryim-file-sdk</module>
+        <module>cherryim-data-scope-sdk</module>
+        <module>cherryim-sa-token-ext</module>
+        <module>cherryim-router</module>
+        <module>cherryim-login-user-facade</module>
+    </modules>
+
+</project>

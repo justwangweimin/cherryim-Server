@@ -1,5 +1,5 @@
 <p align="center">
-  <img width="350px" height="150px" src="preview/hula.png" />
+  <img width="350px" height="150px" src="preview/cherryim.png" />
 </p>
 
 <p align="center">一款基于 Spring Cloud、Spring Boot 4、Netty、MyBatis-Plus 和 RocketMQ 构建的即时通讯系统服务端</p>
@@ -18,31 +18,31 @@
 </div>
 
 <p align="center">
-  gitee：<a href="https://gitee.com/HulaSpark/HuLa-Server/stargazers"><img src="https://gitee.com/HulaSpark/HuLa-Server/badge/star.svg?theme=gvp" alt="star"></a>
-  github：<a href="https://github.com/HulaSpark/HuLa-Server/stargazers"><img src="https://img.shields.io/github/stars/HulaSpark/HuLa-Server" alt="star"></a>
-  gitcode：<a href="https://gitcode.com/HuLaSpark/HuLa-Server"><img src="https://gitcode.com/HuLaSpark/HuLa-Server/star/badge.svg" alt="star"></a>
+  gitee：<a href="https://CHERRYIM_PROTECT_UPSTREAM_gi2/CherryIM-Server/stargazers"><img src="https://CHERRYIM_PROTECT_UPSTREAM_gi2/CherryIM-Server/badge/star.svg?theme=gvp" alt="star"></a>
+  github：<a href="https://CHERRYIM_PROTECT_UPSTREAM_gh2/CherryIM-Server/stargazers"><img src="https://img.shields.io/github/stars/CherryIM/CherryIM-Server" alt="star"></a>
+  gitcode：<a href="https://gitcode.com/CherryIM/CherryIM-Server"><img src="https://gitcode.com/CherryIM/CherryIM-Server/star/badge.svg" alt="star"></a>
 </p>
 <p align="center">
   微信: <img src="https://img.shields.io/badge/cy2439646234-07C160?logo=wechat&logoColor=fff">
 </p>
 
 <p align="center">
-  🖥️ 客户端：<a href="https://github.com/HuLaSpark/HuLa">github HuLa-client</a> | <a href="https://gitee.com/HuLaSpark/HuLa">gitee HuLa-client</a>
+  🖥️ 客户端：<a href="https://CHERRYIM_PROTECT_UPSTREAM_gh/CherryIM">github CherryIM-client</a> | <a href="https://CHERRYIM_PROTECT_UPSTREAM_gi/CherryIM">gitee CherryIM-client</a>
 </p>
 
 <p align="center"><a href="README.en.md">English</a> | 中文</p>
 
 ## 项目介绍
 
-HuLa-Server 是一款基于 Spring Cloud、Spring Boot 4、Netty、MyBatis-Plus 和 RocketMQ 构建的高性能即时通讯系统服务端。它采用了微服务架构设计，提供高性能的实时通信能力，支持单聊、群聊、消息推送等核心功能。系统具有高可扩展性和可靠性，适用于各类即时通讯场景。
+CherryIM-Server 是一款基于 Spring Cloud、Spring Boot 4、Netty、MyBatis-Plus 和 RocketMQ 构建的高性能即时通讯系统服务端。它采用了微服务架构设计，提供高性能的实时通信能力，支持单聊、群聊、消息推送等核心功能。系统具有高可扩展性和可靠性，适用于各类即时通讯场景。
 
 ## 核心优势
 
 - **模块化与高内聚**: 服务按功能拆分为独立模块（网关、认证、IM、AI、ws、base、system、presence等），通过<modules>清晰隔离，降低耦合度，提升开发与维护效率。
 
-- **弹性扩展能力**: WebFlux异步架构，基于 Spring Cloud 2025.1.x & Spring Boot 4.x 构建，支持动态扩缩容。如luohuo-gateway可通过增加节点应对高并发流量。
+- **弹性扩展能力**: WebFlux异步架构，基于 Spring Cloud 2025.1.x & Spring Boot 4.x 构建，支持动态扩缩容。如cherryim-gateway可通过增加节点应对高并发流量。
 
-- **技术栈统一管理**: luohuo-dependencies-parent集中管控依赖版本，避免冲突，提升协作效率。
+- **技术栈统一管理**: cherryim-dependencies-parent集中管控依赖版本，避免冲突，提升协作效率。
 
 ## 技术栈
 
@@ -68,7 +68,7 @@ HuLa-Server 是一款基于 Spring Cloud、Spring Boot 4、Netty、MyBatis-Plus 
 
 ## 全链路分布式能力
 
-- **网关层**：luohuo-gateway实现路由鉴权，支持OAuth2.0安全认证，SA-Token权限框架 + XSS过滤（luohuo-xss-starter）保障系统安全。
+- **网关层**：cherryim-gateway实现路由鉴权，支持OAuth2.0安全认证，SA-Token权限框架 + XSS过滤（cherryim-xss-starter）保障系统安全。
 
 - **通信层**：WebFlux + Netty 异步模型，基于Reactor响应式编程模型，用户在线状态指纹级别映射，实时消息推送低延迟。
 
@@ -78,7 +78,7 @@ HuLa-Server 是一款基于 Spring Cloud、Spring Boot 4、Netty、MyBatis-Plus 
 
 ### 🎨 多模态AI能力
 
-**luohuo-ai** 模块提供强大的多模态AI能力，支持文生图、文生音、文生视频等功能，深度集成多个国内外主流AI平台
+**cherryim-ai** 模块提供强大的多模态AI能力，支持文生图、文生音、文生视频等功能，深度集成多个国内外主流AI平台
 
 #### 📊 支持的AI平台
 
@@ -150,7 +150,7 @@ HuLa-Server 是一款基于 Spring Cloud、Spring Boot 4、Netty、MyBatis-Plus 
 
 ## 🏗️系统架构
 
-### 🚪 luohuo-gateway - 网关服务
+### 🚪 cherryim-gateway - 网关服务
 🔐 API网关 | 🛡️ 安全防护 | 🔄 服务路由
 - **路由转发：** 智能路由到后端微服务
 - **统一鉴权：** JWT令牌验证与权限检查
@@ -159,40 +159,40 @@ HuLa-Server 是一款基于 Spring Cloud、Spring Boot 4、Netty、MyBatis-Plus 
 - **安全过滤：** XSS防护、SQL注入防护
 - **日志记录：** 请求日志、审计日志
 
-### 🏗️ luohuo-base - 基础服务
+### 🏗️ cherryim-base - 基础服务
 🏢 租户管理 | 👥 组织架构 | 🔧 资源中心
 - **多租户架构：** 支持多租户数据隔离
 - **组织管理：** 部门、岗位、职级管理
 - **角色权限：** RBAC权限模型，细粒度控制
 - **应用模块：** 统一应用管理平台
 
-### 🔐 luohuo-oauth - 认证服务
+### 🔐 cherryim-oauth - 认证服务
 - **多方式登录：** 账号密码、手机验证码、邮箱、扫码登录
 - **动态二维码：** 实时生成扫码登录二维码
 - **令牌颁发：** Token、RefreshToken生成
 - **会话管理：** 分布式会话存储与验证
 - **权限控制：** 基于角色的细粒度权限管理
 
-### 💬 luohuo-im - IM业务服务
+### 💬 cherryim-im - IM业务服务
 👥 即时通讯 | 🏘️ 群组管理 | 💾 消息存储
 - **消息管理：** 单聊/群聊消息存储与转发
 - **群组管理：** 创建群组、成员管理、权限控制
 - **好友关系：** 好友添加、删除、黑名单管理
 - **会话管理：** 会话列表、置顶、消息状态
 
-### 📡 luohuo-presence - 在线状态服务
+### 📡 cherryim-presence - 在线状态服务
 🟢 状态追踪 | 📊 实时统计 | 🔔 状态推送
 - **用户状态：** 实时追踪在线/离线状态
 - **群组统计：** 群成员在线情况统计
 
-### 📶 luohuo-ws - websocket服务
+### 📶 cherryim-ws - websocket服务
 🔗 长连接管理 | 🚀 实时推送 | 📞 音视频通话
 - **连接管理：** 建立与维护会话的指纹级映射，宕机自动重连机制
 - **WebFlux异步架构：** 基础netty，提升并发性能
 - **消息路由：** 智能消息路由到目标客户端, 配合指纹机映射解决消息风暴
 - **P2P通话，SRS直连：** WebRTC一对一音视频通话
 
-### ⚙️ luohuo-system - 后台服务
+### ⚙️ cherryim-system - 后台服务
 
 🖥️ 系统管理 | 📈 数据统计 | 🔍 监控审计
 - **系统配置：** IM系统参数配置管理
@@ -201,7 +201,7 @@ HuLa-Server 是一款基于 Spring Cloud、Spring Boot 4、Netty、MyBatis-Plus 
 - **系统监控：** 服务健康状态监控
 - **内容审计：** 消息内容安全审计过滤
 
-### 🤖 luohuo-ai - AI服务
+### 🤖 cherryim-ai - AI服务
 🎨 多模态AI | 🧠 智能对话 | 🎬 内容生成
 - **智能对话：** 集成20+主流AI平台，支持流式对话、工具调用
 - **文生图：** 支持 Midjourney、Stable Diffusion、通义万相等多平台图片生成
@@ -291,16 +291,16 @@ HuLa-Server 是一款基于 Spring Cloud、Spring Boot 4、Netty、MyBatis-Plus 
 
 **本免责声明的最终解释权归开发者所有**
 
-## 赞助HuLa
-如果您觉得HuLa对您有帮助，欢迎赞助HuLa，您的支持是我们不断前进的动力
+## 赞助CherryIM
+如果您觉得CherryIM对您有帮助，欢迎赞助CherryIM，您的支持是我们不断前进的动力
 
 ## 🚀 应用升级赞助商
 
-<a href="https://infistar.cc/register?aff=R5GA55AM&amp;ref_source=link"><img src="preview/infistar-banner-zh.svg" alt="HuLa × Infistar.cc 无限星河" width="100%" /></a>
+<a href="https://infistar.cc/register?aff=R5GA55AM&amp;ref_source=link"><img src="preview/infistar-banner-zh.svg" alt="CherryIM × Infistar.cc 无限星河" width="100%" /></a>
 
-**赞助推荐：HuLa × Infistar.cc 无限星河｜Claude、GPT、Gemini、Grok、DeepSeek 等，一个 Key，官方价的零头**<br>
+**赞助推荐：CherryIM × Infistar.cc 无限星河｜Claude、GPT、Gemini、Grok、DeepSeek 等，一个 Key，官方价的零头**<br>
 💥 低至官方 0.1 折，省 99%；✅ 官方渠道，100% 官方纯血模型；⚡ 上千线路安全冗余自动切换；🧩 200+ 个模型、16 个品牌；🏆 100+ 顶级开源项目推荐。<br>
-🎯 在 HuLa AI 聊天里，用一个 Key 试 Claude、GPT 等模型；🎁 HuLa 用户通过[专属链接](https://infistar.cc/register?aff=R5GA55AM&amp;ref_source=link)注册直接送人民币 5 元。
+🎯 在 CherryIM AI 聊天里，用一个 Key 试 Claude、GPT 等模型；🎁 CherryIM 用户通过[专属链接](https://infistar.cc/register?aff=R5GA55AM&amp;ref_source=link)注册直接送人民币 5 元。
 
 > **Sponsored（AI 聊天推荐，默认不配置）**<br>
 > [Infistar.cc｜一个 Key 用 Claude、GPT、Gemini 等模型，注册领人民币 5 元](https://infistar.cc/register?aff=R5GA55AM&amp;ref_source=link)
@@ -320,7 +320,7 @@ HuLa-Server 是一款基于 Spring Cloud、Spring Boot 4、Netty、MyBatis-Plus 
 ## 💬 加入社区
 
 <div align="center">
-  <h3>🤝 HuLa 社区讨论群</h3>
+  <h3>🤝 CherryIM 社区讨论群</h3>
   <p><em>与开发者和用户一起交流讨论，获取最新资讯和技术支持</em></p>
 
   <div style="display: flex; justify-content: center; gap: 20px;">
@@ -333,7 +333,7 @@ HuLa-Server 是一款基于 Spring Cloud、Spring Boot 4、Netty、MyBatis-Plus 
 
 <div align="center">
   <h3>贡献者荣誉榜</h3>
-  <p><em>感谢以下朋友对 HuLa 项目的慷慨支持！</em></p>
+  <p><em>感谢以下朋友对 CherryIM 项目的慷慨支持！</em></p>
 </div>
 
 ### 💎 钻石赞助者 (￥1000+)
@@ -379,7 +379,7 @@ HuLa-Server 是一款基于 Spring Cloud、Spring Boot 4、Netty、MyBatis-Plus 
 
 > 📝 **温馨提示**
 > 该名单为手动更新，如果您已赞助但未在列表中，请联系我们：
-> 🐛 [GitHub Issue](https://github.com/HuLaSpark/HuLa-Server/issues) | 📧 邮箱: `2439646234@qq.com` | 💬 微信: `cy2439646234`
+> 🐛 [GitHub Issue](https://CHERRYIM_PROTECT_UPSTREAM_gh/CherryIM-Server/issues) | 📧 邮箱: `2439646234@qq.com` | 💬 微信: `cy2439646234`
 
   <br>
 </div>
@@ -392,8 +392,8 @@ HuLa-Server 是一款基于 Spring Cloud、Spring Boot 4、Netty、MyBatis-Plus 
   <h3>⚖️ 许可证信息</h3>
 
   <p>
-    <a href="https://app.fossa.com/projects/git%2Bgithub.com%2FHuLaSpark%2FHuLa?ref=badge_large">
-      <img src="https://app.fossa.com/api/projects/git%2Bgithub.com%2FHuLaSpark%2FHuLa.svg?type=large" alt="FOSSA Status" style="max-width: 100%; border-radius: 8px;">
+    <a href="https://app.fossa.com/projects/git%2Bgithub.com%2FCherryIM%2FCherryIM?ref=badge_large">
+      <img src="https://app.fossa.com/api/projects/git%2Bgithub.com%2FCherryIM%2FCherryIM.svg?type=large" alt="FOSSA Status" style="max-width: 100%; border-radius: 8px;">
     </a>
   </p>
 
@@ -405,7 +405,7 @@ HuLa-Server 是一款基于 Spring Cloud、Spring Boot 4、Netty、MyBatis-Plus 
 <div align="center">
   <h3>🌟 感谢您的关注</h3>
   <p>
-    <em>如果您觉得 HuLa 有价值，请给我们一个 ⭐ Star，这是对我们最大的鼓励！</em>
+    <em>如果您觉得 CherryIM 有价值，请给我们一个 ⭐ Star，这是对我们最大的鼓励！</em>
   </p>
   <p>
     <strong>让我们一起构建更好的即时通讯体验 🚀</strong>

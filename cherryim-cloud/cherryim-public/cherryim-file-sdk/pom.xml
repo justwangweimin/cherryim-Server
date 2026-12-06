@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <groupId>com.cherryim.flex</groupId>
+        <artifactId>cherryim-public</artifactId>
+        <version>3.0.9</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+    <artifactId>cherryim-file-sdk</artifactId>
+    <name>${project.artifactId}</name>
+    <description>业务文件sdk</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.cherryim.flex</groupId>
+            <artifactId>cherryim-common</artifactId>
+            <version>${cherryim-project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.cherryim.basic</groupId>
+            <artifactId>cherryim-databases</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.cherryim.basic</groupId>
+            <artifactId>cherryim-mvc</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+    </dependencies>
+
+</project>

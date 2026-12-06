@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <artifactId>cherryim-generator</artifactId>
+        <groupId>com.cherryim.flex</groupId>
+        <version>3.0.9</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <modelVersion>4.0.0</modelVersion>
+    <artifactId>cherryim-generator-biz</artifactId>
+    <name>${project.artifactId}</name>
+    <description>在线代码生成器模块-业务模块</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.cherryim.flex</groupId>
+            <artifactId>cherryim-im-entity</artifactId>
+            <version>${cherryim-project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.cherryim.flex</groupId>
+            <artifactId>cherryim-generator-entity</artifactId>
+            <version>${cherryim-project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.cherryim.flex</groupId>
+            <artifactId>cherryim-oauth-api</artifactId>
+            <version>${cherryim-project.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.cherryim.flex</groupId>
+            <artifactId>cherryim-file-sdk</artifactId>
+            <version>${cherryim-project.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.cherryim.flex</groupId>
+            <artifactId>cherryim-data-scope-sdk</artifactId>
+            <version>${cherryim-project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.cherryim.basic</groupId>
+            <artifactId>cherryim-echo-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.cherryim.basic</groupId>
+            <artifactId>cherryim-mvc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.cherryim.basic</groupId>
+            <artifactId>cherryim-log-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.freemarker</groupId>
+            <artifactId>freemarker</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-extension</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-autoconfigure</artifactId>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-configuration-processor</artifactId>
+            <optional>true</optional>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

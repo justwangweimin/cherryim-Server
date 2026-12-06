@@ -1,0 +1,2 @@
+com.cherryim.basic.tenant.config.TenantAutoConfiguration
+com.cherryim.basic.tenant.config.TenantRpcAutoConfiguration

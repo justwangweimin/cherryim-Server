@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>com.cherryim.flex</groupId>
+    <artifactId>cherryim-cloud</artifactId>
+    <version>3.0.9</version>
+    <packaging>pom</packaging>
+    <url>https://CHERRYIM_PROTECT_UPSTREAM_gi/CherryIM-Server</url>
+    <name>${project.artifactId}</name>
+    <description>cherryim-cloud</description>
+
+    <modules>
+        <module>cherryim-dependencies-parent</module>
+        <module>cherryim-public</module>
+        <module>cherryim-base</module>
+        <module>cherryim-oauth</module>
+        <module>cherryim-ws</module>
+        <module>cherryim-im</module>
+        <module>cherryim-gateway</module>
+        <module>cherryim-support</module>
+        <module>cherryim-generator</module>
+        <module>cherryim-ai</module>
+        <module>cherryim-system</module>
+    </modules>
+</project>

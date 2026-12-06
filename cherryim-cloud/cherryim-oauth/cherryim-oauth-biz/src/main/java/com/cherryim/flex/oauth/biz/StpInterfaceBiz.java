@@ -1,0 +1,63 @@
+package com.cherryim.flex.oauth.biz;
+
+import cn.dev33.satoken.session.SaSession;
+import cn.dev33.satoken.stp.StpUtil;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+import com.cherryim.basic.utils.CollHelper;
+import com.cherryim.basic.utils.StrPool;
+import com.cherryim.flex.base.service.system.BaseRoleService;
+import com.cherryim.flex.common.constant.RoleConstant;
+import com.cherryim.flex.base.entity.application.DefResource;
+import com.cherryim.flex.base.service.application.DefResourceService;
+
+import java.util.Collections;
+import java.util.List;
+
+import static com.cherryim.basic.context.ContextConstants.JWT_KEY_U_ID;
+
+/**
+ * sa-token 权限实现
+ *
+ * @author tangyh
+ * @since 2024/7/26 17:35
+ */
+@Component
+@RequiredArgsConstructor
+@Slf4j
+public class StpInterfaceBiz {
+    private final DefResourceService defResourceService;
+    private final BaseRoleService baseRoleService;
+
+    public List<String> getPermissionList() {
+        SaSession tokenSession = StpUtil.getTokenSession();
+        long employeeId = tokenSession.getLong(JWT_KEY_U_ID);
+        List<DefResource> list;
+        boolean isAdmin = baseRoleService.checkRole(employeeId, RoleConstant.TENANT_ADMIN);
+        List<String> resourceCodes = Collections.emptyList();
+        if (isAdmin) {
+            // 管理员 拥有所有权限
+            list = Collections.singletonList(DefResource.builder().code("*").build());
+        } else {
+            List<Long> resourceIdList = baseRoleService.findResourceIdByEmployeeId(null, employeeId);
+            if (resourceIdList.isEmpty()) {
+                return Collections.emptyList();
+            }
+
+            list = defResourceService.findByIdsAndType(resourceIdList, resourceCodes);
+        }
+        return CollHelper.split(list, DefResource::getCode, StrPool.SEMICOLON);
+    }
+
+    public List<String> getRoleList() {
+        SaSession tokenSession = StpUtil.getTokenSession();
+        long uid = tokenSession.getLong(JWT_KEY_U_ID);
+        boolean isAdmin = baseRoleService.checkRole(uid, RoleConstant.TENANT_ADMIN);
+        if (isAdmin) {
+            return List.of("*");
+        } else {
+            return baseRoleService.findRoleCodeByEmployeeId(uid);
+        }
+    }
+}

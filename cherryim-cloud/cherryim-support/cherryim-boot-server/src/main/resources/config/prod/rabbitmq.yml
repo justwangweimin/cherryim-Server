@@ -1,0 +1,19 @@
+# 相当于 rocketmq.yml
+cherryim:
+  rabbitmq:
+    # 若系统中有除了zipkin之外的地方使用了mq ，则一定不能设置成false
+    enabled: false
+    ip: 127.0.0.1
+    port: 5672
+    username: 'cherryim'
+    password: 'cherryim'
+
+spring:
+  rabbitmq:
+    enabled: ${cherryim.rabbitmq.enabled}
+    host: ${cherryim.rabbitmq.ip}
+    port: ${cherryim.rabbitmq.port}
+    username: ${cherryim.rabbitmq.username}
+    password: ${cherryim.rabbitmq.password}
+    listener:
+      type: direct # simple direct
