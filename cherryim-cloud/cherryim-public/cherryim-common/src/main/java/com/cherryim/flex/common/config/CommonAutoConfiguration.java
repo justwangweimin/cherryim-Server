@@ -32,7 +32,7 @@ public class CommonAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean
     @ConditionalOnProperty(prefix = SystemProperties.PREFIX, name = "recordCherryim", havingValue = "true", matchIfMissing = true)
-    public CherryimLogAspect getLuoHuoLogAspect() {
+    public CherryimLogAspect getCherryimLogAspect() {
         return new CherryimLogAspect(systemProperties);
     }
 
