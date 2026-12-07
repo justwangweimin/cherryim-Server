@@ -65,7 +65,14 @@ public class BootWebConfiguration extends BaseConfig implements WebMvcConfigurer
 		// 设置 Filter 的执行顺序,数值越小越先执行
 		bean.setOrder(Ordered.HIGHEST_PRECEDENCE);
 		bean.setAsyncSupported(true);
-		bean.setDispatcherTypes(EnumSet.of(DispatcherType.ASYNC, DispatcherType.REQUEST));
+		// 必须覆盖 ERROR/FORWARD dispatch：请求异常被 Tomcat 转发到 /error 时，
+		// 若上下文未初始化，SaInterceptor 会抛 SaTokenContextException，
+		// 被兜底异常处理器映射成 406「token已过期」，导致客户端登录中断。
+		bean.setDispatcherTypes(EnumSet.of(
+				DispatcherType.REQUEST,
+				DispatcherType.ASYNC,
+				DispatcherType.ERROR,
+				DispatcherType.FORWARD));
 		return bean;
 	}
 

@@ -3,6 +3,7 @@ package com.cherryim.basic.boot.handler;
 import cn.dev33.satoken.exception.NotLoginException;
 import cn.dev33.satoken.exception.NotPermissionException;
 import cn.dev33.satoken.exception.NotRoleException;
+import cn.dev33.satoken.exception.SaTokenContextException;
 import cn.dev33.satoken.exception.SaTokenException;
 import cn.hutool.core.util.StrUtil;
 import com.cherryim.basic.base.R;
@@ -78,6 +79,18 @@ public abstract class AbstractGlobalExceptionHandler {
     public R<?> handlerNotPermissionException(SaTokenException e) {
         log.warn("权限不足:", e);
         return R.result(ResponseEnum.FORBIDDEN.getCode(), null, "权限不足，请联系管理员开通相应权限").setPath(getPath());
+    }
+
+    /**
+     * SaTokenContext 未初始化（常见于 ERROR/ASYNC dispatch 等非标准请求阶段）。
+     * 这是服务器内部上下文问题，与客户端 token 无关。
+     * 必须先于 SaTokenException 兜底 handler 匹配，否则会被误映射成 406「token已过期」，
+     * 导致客户端误判登录态失效，登录/刷新流程直接中断。
+     */
+    @ExceptionHandler(SaTokenContextException.class)
+    public R<?> handlerSaTokenContextException(SaTokenContextException e) {
+        log.warn("SaTokenContext 未初始化:", e);
+        return R.result(ResponseEnum.NULL_POINT_EX.getCode(), null, "服务器繁忙，请稍后再试").setPath(getPath());
     }
 
     @ExceptionHandler(SaTokenException.class)
