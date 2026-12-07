@@ -45,6 +45,12 @@
             <artifactId>cherryim-im-controller</artifactId>
             <version>${cherryim-project.version}</version>
         </dependency>
+        <!-- 单体模式补齐 system 服务：客户端依赖 system/anyTenant/config/init 等接口 -->
+        <dependency>
+            <groupId>com.cherryim.flex</groupId>
+            <artifactId>cherryim-system-controller</artifactId>
+            <version>${cherryim-project.version}</version>
+        </dependency>
         <dependency>
             <groupId>com.cherryim.flex</groupId>
             <artifactId>cherryim-ws-biz</artifactId>

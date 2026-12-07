@@ -23,7 +23,8 @@ import java.util.List;
  * @date 2025年07月11日00:50:36
  */
 @Slf4j
-@RestController
+// 显式指定 bean 名：与 im 模块的 com.cherryim.flex.im.controller.IndexController 避免同名冲突
+@RestController("systemIndexController")
 @RequestMapping("/anyTenant")
 @AllArgsConstructor
 @Tag(name = "系统服务")

@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestTemplate;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 
 @RestController
@@ -78,9 +79,52 @@ public class MapController {
         String size = width + "*" + height;
         String url = "https://apis.map.qq.com/ws/staticmap/v2/?center=" + lat + "," + lng + "&zoom=" + zoom + "&size=" + size + "&format=png&key=" + key + "&markers=size:large|color:blue|label:A|" + lat + "," + lng;
         byte[] bytes = restTemplate.getForObject(url, byte[].class);
-        String base64 = bytes == null ? "" : Base64.getEncoder().encodeToString(bytes);
         JSONObject data = new JSONObject();
-        data.put("dataUrl", StringUtils.hasText(base64) ? ("data:image/png;base64," + base64) : "");
+
+        // 腾讯在 key 无权限 / 配额耗尽等情况下返回的是 JSON 错误体而不是 PNG。
+        // 直接把错误 JSON 当图片 base64 返回，前端只会显示破图且拿不到原因，
+        // 因此这里先识别响应类型：非图片时透传 status / message。
+        if (bytes == null || bytes.length == 0) {
+            data.put("dataUrl", "");
+            data.put("status", -1);
+            data.put("message", "腾讯地图静态图服务返回空响应");
+            return R.success(data);
+        }
+        if (!isPng(bytes)) {
+            String text = new String(bytes, StandardCharsets.UTF_8);
+            JSONObject json = new JSONObject();
+            try {
+                JSONObject parsed = JSON.parseObject(text);
+                if (parsed != null) {
+                    json = parsed;
+                }
+            } catch (Exception ignored) {
+                // 非 JSON 内容，按纯文本错误处理
+            }
+            data.put("dataUrl", "");
+            data.put("status", json.getIntValue("status") == 0 ? -1 : json.getIntValue("status"));
+            data.put("message", StringUtils.hasText(json.getString("message")) ? json.getString("message") : text);
+            return R.success(data);
+        }
+
+        String base64 = Base64.getEncoder().encodeToString(bytes);
+        data.put("dataUrl", "data:image/png;base64," + base64);
         return R.success(data);
+    }
+
+    /**
+     * 判断响应体是否为 PNG 图片（校验文件头魔数）
+     */
+    private boolean isPng(byte[] bytes) {
+        byte[] magic = new byte[]{(byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A};
+        if (bytes.length < magic.length) {
+            return false;
+        }
+        for (int i = 0; i < magic.length; i++) {
+            if (bytes[i] != magic[i]) {
+                return false;
+            }
+        }
+        return true;
     }
 }
