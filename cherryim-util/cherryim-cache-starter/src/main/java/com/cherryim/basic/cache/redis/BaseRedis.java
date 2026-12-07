@@ -824,17 +824,21 @@ public abstract class BaseRedis {
     }
 
 	private static final String LUA_INCR_EXPIRE =
-			"local key,ttl=KEYS[1],ARGV[1] \n" +
+			"local key, ttl = KEYS[1], tonumber(ARGV[1]) \n" +
 					" \n" +
-					"if redis.call('EXISTS',key)==0 then   \n" +
-					"  redis.call('SETEX',key,ttl,1) \n" +
+					"if redis.call('EXISTS', key) == 0 then \n" +
+					"  if ttl and ttl > 0 then \n" +
+					"    redis.call('SETEX', key, ttl, 1) \n" +
+					"  else \n" +
+					"    redis.call('SET', key, 1) \n" +
+					"  end \n" +
 					"  return 1 \n" +
 					"else \n" +
-					"  return tonumber(redis.call('INCR',key)) \n" +
+					"  return tonumber(redis.call('INCR', key)) \n" +
 					"end ";
 
 	public Long inc(String key, int time, TimeUnit unit) {
-		long seconds = unit.toSeconds(time);
+		long seconds = (time > 0 && unit != null) ? unit.toSeconds(time) : 0L;
 		// Redis 的 SETEX 要求过期时间为正整数：业务传入 0 表示"永不过期"，此时不设置过期时间。
 		// 另外，历史数据或序列化方式差异可能把计数存成带引号的字符串（如 "\"2\""），
 		// 直接 INCR 会报 "value is not an integer"，这里统一做规范化处理。
