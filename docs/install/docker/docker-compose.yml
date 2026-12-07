@@ -47,7 +47,7 @@ services:
       - ./redis/redis.conf:/usr/local/etc/redis/redis.conf
       - ./redis/logs:/logs
     #配置文件启动
-    command: redis-server /usr/local/etc/redis/redis.conf --requirepass CHERRYIM_PROTECT_UPSTREAM_pw
+    command: redis-server /usr/local/etc/redis/redis.conf --requirepass luo.123456
   # rocketmq
   rocketmq-namesrv:
     image: apache/rocketmq:${ROCKETMQ_VERSION:-5.5.0}
@@ -129,7 +129,7 @@ services:
       - "9001:9001"
     environment:
       - MINIO_ROOT_USER=cherryim
-      - MINIO_ROOT_PASSWORD=CHERRYIM_PROTECT_UPSTREAM_mini
+      - MINIO_ROOT_PASSWORD=mini.huo123
     volumes:
       - type: bind
         source: ./minio/data
@@ -145,7 +145,7 @@ services:
       - minio
     entrypoint: ["/bin/sh","-c"]
     command: >
-      "mc alias set local http://minio:9000 cherryim CHERRYIM_PROTECT_UPSTREAM_mini &&
+      "mc alias set local http://minio:9000 cherryim mini.huo123 &&
        mc mb -p local/dev || true &&
        mc anonymous set download local/dev &&
        mc alias ls"

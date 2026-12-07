@@ -18,8 +18,8 @@
 </div>
 
 <p align="center">
-  gitee：<a href="https://CHERRYIM_PROTECT_UPSTREAM_gi2/CherryIM-Server/stargazers"><img src="https://CHERRYIM_PROTECT_UPSTREAM_gi2/CherryIM-Server/badge/star.svg?theme=gvp" alt="star"></a>
-  github：<a href="https://CHERRYIM_PROTECT_UPSTREAM_gh2/CherryIM-Server/stargazers"><img src="https://img.shields.io/github/stars/CherryIM/CherryIM-Server" alt="star"></a>
+  gitee：<a href="https://gitee.com/HuLaSpark2/CherryIM-Server/stargazers"><img src="https://gitee.com/HuLaSpark2/CherryIM-Server/badge/star.svg?theme=gvp" alt="star"></a>
+  github：<a href="https://github.com/HuLaSpark2/CherryIM-Server/stargazers"><img src="https://img.shields.io/github/stars/CherryIM/CherryIM-Server" alt="star"></a>
   gitcode：<a href="https://gitcode.com/CherryIM/CherryIM-Server"><img src="https://gitcode.com/CherryIM/CherryIM-Server/star/badge.svg" alt="star"></a>
 </p>
 <p align="center">
@@ -27,7 +27,7 @@
 </p>
 
 <p align="center">
-  🖥️ 客户端：<a href="https://CHERRYIM_PROTECT_UPSTREAM_gh/CherryIM">github CherryIM-client</a> | <a href="https://CHERRYIM_PROTECT_UPSTREAM_gi/CherryIM">gitee CherryIM-client</a>
+  🖥️ 客户端：<a href="https://github.com/HuLaSpark/HuLa">github CherryIM-client</a> | <a href="https://gitee.com/HuLaSpark/HuLa">gitee CherryIM-client</a>
 </p>
 
 <p align="center"><a href="README.en.md">English</a> | 中文</p>
@@ -379,7 +379,7 @@ CherryIM-Server 是一款基于 Spring Cloud、Spring Boot 4、Netty、MyBatis-P
 
 > 📝 **温馨提示**
 > 该名单为手动更新，如果您已赞助但未在列表中，请联系我们：
-> 🐛 [GitHub Issue](https://CHERRYIM_PROTECT_UPSTREAM_gh/CherryIM-Server/issues) | 📧 邮箱: `2439646234@qq.com` | 💬 微信: `cy2439646234`
+> 🐛 [GitHub Issue](https://github.com/HuLaSpark/HuLa-Server/issues) | 📧 邮箱: `2439646234@qq.com` | 💬 微信: `cy2439646234`
 
   <br>
 </div>

@@ -24,7 +24,7 @@ import java.util.regex.Pattern;
 public class BootServerImSchemaRoutingConfiguration {
 
     private static final Pattern SCHEMA_NAME = Pattern.compile("[A-Za-z0-9_]+|");
-    private static final String DEFAULT_IM_SCHEMA = "CHERRYIM_PROTECT_UPSTREAM_db2";
+    private static final String DEFAULT_IM_SCHEMA = "luohuo_im_01";
 
     @Bean
     public static BeanPostProcessor bootServerImSchemaRoutingPostProcessor(Environment environment) {

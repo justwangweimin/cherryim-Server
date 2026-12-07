@@ -18,8 +18,8 @@
 </div>
 
 <p align="center">
-  gitee：<a href="https://CHERRYIM_PROTECT_UPSTREAM_gi2/CherryIM-Server/stargazers"><img src="https://CHERRYIM_PROTECT_UPSTREAM_gi2/CherryIM-Server/badge/star.svg?theme=gvp" alt="star"></a>
-  github：<a href="https://CHERRYIM_PROTECT_UPSTREAM_gh2/CherryIM-Server/stargazers"><img src="https://img.shields.io/github/stars/CherryIM/CherryIM-Server" alt="star"></a>
+  gitee：<a href="https://gitee.com/HuLaSpark2/CherryIM-Server/stargazers"><img src="https://gitee.com/HuLaSpark2/CherryIM-Server/badge/star.svg?theme=gvp" alt="star"></a>
+  github：<a href="https://github.com/HuLaSpark2/CherryIM-Server/stargazers"><img src="https://img.shields.io/github/stars/CherryIM/CherryIM-Server" alt="star"></a>
   gitcode：<a href="https://gitcode.com/CherryIM/CherryIM-Server"><img src="https://gitcode.com/CherryIM/CherryIM-Server/star/badge.svg" alt="star"></a>
 </p>
 <p align="center">
@@ -27,7 +27,7 @@
 </p>
 
 <p align="center">
-  🖥️ Client：<a href="https://CHERRYIM_PROTECT_UPSTREAM_gh2/CherryIM">github CherryIM</a> | <a href="https://CHERRYIM_PROTECT_UPSTREAM_gi2/CherryIM">gitee CherryIM</a>
+  🖥️ Client：<a href="https://github.com/HuLaSpark2/CherryIM">github CherryIM</a> | <a href="https://gitee.com/HuLaSpark2/CherryIM">gitee CherryIM</a>
 </p>
 
 <p align="center">English | <a href="README.md">中文</a></p>
@@ -100,7 +100,7 @@ Under continuous development...
 
 ## Thanks to all contributors!
 
-<a href="https://CHERRYIM_PROTECT_UPSTREAM_gh/CherryIM-Server/graphs/contributors">
+<a href="https://github.com/HuLaSpark/HuLa-Server/graphs/contributors">
   <img src="https://opencollective.com/CherryIM/contributors.svg?width=890" />
 </a>
 
