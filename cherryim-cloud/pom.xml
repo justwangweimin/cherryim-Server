@@ -7,7 +7,7 @@
     <artifactId>cherryim-cloud</artifactId>
     <version>3.0.9</version>
     <packaging>pom</packaging>
-    <url>https://gitee.com/HuLaSpark/HuLa-Server</url>
+    <url>https://github.com/justwangweimin/cherryim-server</url>
     <name>${project.artifactId}</name>
     <description>cherryim-cloud</description>
 

@@ -19,7 +19,7 @@
 
     <name>${project.artifactId}</name>
     <description>cherryim项目业务父pom</description>
-    <url>https://gitee.com/HuLaSpark/HuLa-Server</url>
+    <url>https://github.com/justwangweimin/cherryim-server</url>
     <properties>
         <cherryim-util.version>3.0.9</cherryim-util.version>
         <cherryim-project.version>3.0.9</cherryim-project.version>
