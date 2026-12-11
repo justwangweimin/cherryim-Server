@@ -1,6 +1,8 @@
 package com.cherryim.flex.base.config;
 
+import cn.dev33.satoken.session.SaSession;
 import cn.dev33.satoken.stp.StpUtil;
+import com.cherryim.basic.context.ContextConstants;
 import com.cherryim.flex.ws.ReactiveContextUtil;
 import com.cherryim.flex.ws.websocket.ReactiveWebSocketHandler;
 import jakarta.websocket.EndpointConfig;
@@ -79,8 +81,20 @@ public class ServletWebSocketBridgeConfig {
             if (tokens == null || tokens.isEmpty()) {
                 return null;
             }
+            String token = tokens.get(0);
+            // 优先取会话中的 IM 用户ID（uid），不能取 loginId：loginId 是登录账号ID(def_user)，
+            // 与消息、房间成员使用的 IM 用户ID(im_user) 不是同一套，混用会导致在线过滤取交集为空、消息无法推送
             try {
-                Object loginId = StpUtil.getLoginIdByToken(tokens.get(0));
+                SaSession tokenSession = StpUtil.getTokenSessionByToken(token);
+                Object uidObj = tokenSession == null ? null : tokenSession.get(ContextConstants.JWT_KEY_U_ID);
+                if (uidObj != null) {
+                    return Long.parseLong(uidObj.toString());
+                }
+            } catch (Exception ignored) {
+                // 忽略，回退到 loginId
+            }
+            try {
+                Object loginId = StpUtil.getLoginIdByToken(token);
                 return loginId == null ? null : Long.parseLong(loginId.toString());
             } catch (Exception e) {
                 return null;

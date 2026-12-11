@@ -12,5 +12,6 @@
         SELECT id AS uid, name, avatar, account
         FROM im_user
         WHERE account like #{key}
+           OR name like #{key}
     </select>
 </mapper>

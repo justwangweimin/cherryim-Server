@@ -10,6 +10,6 @@ import lombok.Data;
 @Data
 public class FriendReq {
 
-    @NotEmpty(message = "请输入手机号或账号")
+    @NotEmpty(message = "请输入昵称或账号")
     private String key;
 }
