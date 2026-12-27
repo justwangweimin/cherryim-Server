@@ -29,6 +29,8 @@ public enum WSRespTypeEnum {
     INVALID_USER("invalidUser", "拉黑用户", WSBlack.class),
     MSG_MARK_ITEM("msgMarkItem", "消息标记", WSMsgMark.class),
     MSG_RECALL("msgRecall", "消息撤回", WSMsgRecall.class),
+    MSG_DELETE_CMD("msgDeleteCmd", "消息销毁/删除指令", WSMsgDeleteCmd.class),
+    POLICY_PUSH("policyPush", "隐私安全策略推送", null),
 	DELETE_FRIEND("deleteFriend", "删除好友", null),
 
 	NOTIFY_EVENT("notifyEvent", "通知总线", null),

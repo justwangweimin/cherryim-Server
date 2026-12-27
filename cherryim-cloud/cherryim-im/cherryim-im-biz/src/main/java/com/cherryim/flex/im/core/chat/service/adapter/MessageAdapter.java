@@ -38,6 +38,8 @@ public class MessageAdapter {
                 .roomId(request.getRoomId())
                 .type(request.getMsgType())
                 .status(MessageStatusEnum.NORMAL.getStatus())
+                .lifecycleMode(request.getLifecycleMode() == null ? 0 : request.getLifecycleMode())
+                .burnTtlMs(request.getBurnTtlMs())
                 .build();
 
     }

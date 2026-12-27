@@ -17,6 +17,7 @@ import java.util.stream.Collectors;
 public enum MessageStatusEnum {
     NORMAL(0, "正常"),
     DELETE(1, "删除"),
+    DESTROYED(2, "已销毁(Tombstone)"),
     ;
 
     private final Integer status;

@@ -13,6 +13,7 @@ import com.cherryim.flex.im.domain.enums.MessageStatusEnum;
 import com.cherryim.flex.im.core.chat.mapper.MessageMapper;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -94,5 +95,58 @@ public class MessageDao extends ServiceImpl<MessageMapper, Message> {
 					return v == null ? 0 : ((Number) v).intValue();
 				}
 		));
+	}
+
+	/**
+	 * 消息 Tombstone：物理清空密文内容与扩展，保留元数据供同步
+	 */
+	public boolean tombstone(Long msgId, Integer deleteScope, LocalDateTime destroyedAt) {
+		return lambdaUpdate()
+				.eq(Message::getId, msgId)
+				.set(Message::getContent, null)
+				.set(Message::getExtra, null)
+				.set(Message::getStatus, MessageStatusEnum.DESTROYED.getStatus())
+				.set(Message::getDeleteScope, deleteScope)
+				.set(Message::getCipherDeletedAt, destroyedAt)
+				.update();
+	}
+
+	/**
+	 * 会话级 Tombstone：清空整个房间的密文内容
+	 */
+	public boolean tombstoneRoom(Long roomId, Integer deleteScope, LocalDateTime destroyedAt) {
+		return lambdaUpdate()
+				.eq(Message::getRoomId, roomId)
+				.eq(Message::getStatus, MessageStatusEnum.NORMAL.getStatus())
+				.set(Message::getContent, null)
+				.set(Message::getExtra, null)
+				.set(Message::getStatus, MessageStatusEnum.DESTROYED.getStatus())
+				.set(Message::getDeleteScope, deleteScope)
+				.set(Message::getCipherDeletedAt, destroyedAt)
+				.update();
+	}
+
+	/**
+	 * 阅后即焚已读上报：仅首个接收端生效（read_at 为空才更新），返回是否首次
+	 */
+	public boolean markRead(Long msgId, Long readerUid, LocalDateTime readAt, LocalDateTime burnAt) {
+		return lambdaUpdate()
+				.eq(Message::getId, msgId)
+				.isNull(Message::getReadAt)
+				.set(Message::getReadAt, readAt)
+				.set(Message::getBurnAt, burnAt)
+				.update();
+	}
+
+	/**
+	 * 焚毁到期扫描：取出到期未销毁的消息
+	 */
+	public List<Message> listExpiredBurn(LocalDateTime now, int limit) {
+		return lambdaQuery()
+				.eq(Message::getStatus, MessageStatusEnum.NORMAL.getStatus())
+				.isNotNull(Message::getBurnAt)
+				.le(Message::getBurnAt, now)
+				.last("LIMIT " + limit)
+				.list();
 	}
 }

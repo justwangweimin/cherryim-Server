@@ -60,6 +60,18 @@ public class WsAdapter {
         return wsBaseResp;
     }
 
+    public static WsBaseResp<?> buildMsgDeleteCmd(Long msgId, Long roomId, Long operatorUid, Integer deleteScope) {
+        WsBaseResp<WSMsgDeleteCmd> wsBaseResp = new WsBaseResp<>();
+        wsBaseResp.setType(WSRespTypeEnum.MSG_DELETE_CMD.getType());
+        WSMsgDeleteCmd cmd = new WSMsgDeleteCmd();
+        cmd.setMsgId(msgId == null ? null : msgId + "");
+        cmd.setRoomId(roomId + "");
+        cmd.setOperatorUid(operatorUid + "");
+        cmd.setDeleteScope(deleteScope);
+        wsBaseResp.setData(cmd);
+        return wsBaseResp;
+    }
+
     public static WsBaseResp<ChatMessageResp> buildMsgSend(ChatMessageResp msgResp) {
         WsBaseResp<ChatMessageResp> wsBaseResp = new WsBaseResp<>();
         wsBaseResp.setType(WSRespTypeEnum.RECEIVE_MESSAGE.getType());

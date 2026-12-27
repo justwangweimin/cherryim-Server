@@ -36,4 +36,10 @@ public class ChatMessageReq {
 
 	@Schema(description ="系统推送消息")
 	private boolean isPushMessage = false;
+
+	@Schema(description ="生命周期模式 0普通 1双向删除 2阅后即焚 3退出即删")
+	private Integer lifecycleMode;
+
+	@Schema(description ="阅后即焚TTL毫秒")
+	private Long burnTtlMs;
 }

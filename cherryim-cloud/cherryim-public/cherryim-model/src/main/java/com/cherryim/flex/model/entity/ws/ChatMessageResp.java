@@ -43,8 +43,14 @@ public class ChatMessageResp implements Serializable {
         private Integer type;
         @Schema(description ="消息内容不同的消息类型，内容体不同")
         private Object body;
-		@Schema(description = "扩展标记统计（type为MessageMarkTypeEnum的type字段）")
+        @Schema(description = "扩展标记统计（type为MessageMarkTypeEnum的type字段）")
 		private Map<Integer, MarkItem> messageMarks;
+        @Schema(description = "生命周期模式 0普通 1双向删除 2阅后即焚 3退出即删")
+        private Integer lifecycleMode;
+        @Schema(description = "阅后即焚TTL毫秒")
+        private Long burnTtlMs;
+        @Schema(description = "到期焚毁时间(阅后即焚)")
+        private LocalDateTime burnAt;
     }
 
 	@Data
