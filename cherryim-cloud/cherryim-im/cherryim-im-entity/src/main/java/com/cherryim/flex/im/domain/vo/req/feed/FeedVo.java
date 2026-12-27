@@ -37,4 +37,16 @@ public class FeedVo extends Feed {
 
 	@Schema(description = "发布人头像")
 	private String userAvatar;
+
+	@Schema(description = "视频原片地址")
+	private String videoUrl;
+
+	@Schema(description = "视频封面地址")
+	private String thumbUrl;
+
+	@Schema(description = "@提醒的用户列表")
+	private List<FeedLikeVo> mentionList;
+
+	@Schema(description = "是否是当前用户自己发布的")
+	private Boolean mine;
 }

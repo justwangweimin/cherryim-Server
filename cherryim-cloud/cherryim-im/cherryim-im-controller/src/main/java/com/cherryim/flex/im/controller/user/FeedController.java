@@ -4,6 +4,7 @@ import com.cherryim.flex.im.domain.vo.req.feed.FeedCommentPageReq;
 import com.cherryim.flex.im.domain.vo.req.feed.FeedCommentReq;
 import com.cherryim.flex.im.domain.vo.req.feed.FeedLikeReq;
 import com.cherryim.flex.im.domain.vo.req.feed.FeedPageReq;
+import com.cherryim.flex.im.domain.vo.req.feed.FeedUserPageReq;
 import com.cherryim.flex.im.domain.vo.req.feed.FeedReq;
 import com.cherryim.flex.im.domain.vo.resp.feed.FeedCommentVo;
 import com.cherryim.flex.im.domain.vo.resp.feed.FeedLikeVo;
@@ -79,13 +80,19 @@ public class FeedController {
 	@PostMapping("del")
 	@Operation(summary = "删除朋友圈")
 	public R<Boolean> delFeed(@RequestBody FeedReq feedReq) {
-		return R.success(feedService.delFeed(feedReq.getFeedId()));
+		return R.success(feedService.delFeed(ContextUtil.getUid(), feedReq.getFeedId()));
 	}
 
 	@GetMapping("detail")
 	@Operation(summary = "用户查看详情")
 	public R<FeedVo> feedDetail(FeedReq feedReq) {
 		return R.success(feedService.feedDetail(feedReq.getFeedId(), ContextUtil.getUid()));
+	}
+
+	@PostMapping("userList")
+	@Operation(summary = "查看指定用户的朋友圈列表")
+	public R<CursorPageBaseResp<FeedVo>> userList(@Valid @RequestBody FeedUserPageReq request) {
+		return R.success(feedService.getUserFeedPage(request, ContextUtil.getUid()));
 	}
 
 	@GetMapping("latestByUser")

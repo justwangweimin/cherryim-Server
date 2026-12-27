@@ -1,6 +1,7 @@
 package com.cherryim.flex.im.core.user.service;
 
 import com.cherryim.flex.im.domain.vo.req.feed.FeedPageReq;
+import com.cherryim.flex.im.domain.vo.req.feed.FeedUserPageReq;
 import com.cherryim.flex.im.domain.vo.res.CursorPageBaseResp;
 import com.cherryim.flex.im.domain.vo.req.feed.FeedParam;
 import com.cherryim.flex.im.domain.vo.req.feed.FeedPermission;
@@ -14,10 +15,15 @@ public interface FeedService {
 
 	CursorPageBaseResp<FeedVo> getFeedPage(FeedPageReq request, Long uid);
 
+	/**
+	 * 查看指定用户的朋友圈列表
+	 */
+	CursorPageBaseResp<FeedVo> getUserFeedPage(FeedUserPageReq request, Long viewerUid);
+
 	Boolean pushFeed(Long uid, FeedParam param);
 
 	@Transactional
-	Boolean delFeed(Long feedId);
+	Boolean delFeed(Long uid, Long feedId);
 
 	FeedVo getDetail(Long id);
 

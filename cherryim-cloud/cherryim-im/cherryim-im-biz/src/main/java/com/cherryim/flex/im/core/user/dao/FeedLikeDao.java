@@ -47,6 +47,25 @@ public class FeedLikeDao extends ServiceImpl<FeedLikeMapper, FeedLike> {
 	}
 
 	/**
+	 * 批量获取当前用户对一批朋友圈的点赞记录，避免列表页逐条查询
+	 *
+	 * @return 已点赞的朋友圈ID集合
+	 */
+	public java.util.Set<Long> getLikedFeedIds(Long uid, List<Long> feedIds) {
+		if (uid == null || feedIds == null || feedIds.isEmpty()) {
+			return java.util.Collections.emptySet();
+		}
+		return lambdaQuery()
+				.eq(FeedLike::getUid, uid)
+				.in(FeedLike::getFeedId, feedIds)
+				.select(FeedLike::getFeedId)
+				.list()
+				.stream()
+				.map(FeedLike::getFeedId)
+				.collect(java.util.stream.Collectors.toSet());
+	}
+
+	/**
 	 * 删除朋友圈的所有点赞
 	 */
 	public boolean delByFeedId(Long feedId) {

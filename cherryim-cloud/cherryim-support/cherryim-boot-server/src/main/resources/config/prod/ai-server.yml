@@ -1,0 +1,119 @@
+# AI 模块在单体模式下（prod）的配置
+# 说明：spring-ai 1.0.0-M6 与 Spring Boot 4.1 不兼容——
+#  1. spring-ai 的多数自动配置类会 import 已在 Boot 4.1 移除的
+#     org.springframework.boot.autoconfigure.web.client.RestClientAutoConfiguration；
+#  2. 各厂商自动配置在缺少 api-key 时会直接抛异常（如 ZhiPuAI API key must be set）。
+# 本项目的 ChatModel 与向量库都由 AiModelFactoryImpl / AiAutoConfiguration 手工创建，
+# 不依赖这些自动配置，故统一排除，只保留 chat observation、retry、chat client 等基础配置。
+spring:
+  autoconfigure:
+    exclude:
+      # 本文件优先级高于 mysql.yml，会把 mysql.yml 中的单项 exclude 整体覆盖，
+      # 故此处必须把数据源自动配置排除一并列出，保持原有行为不变。
+      - org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
+      - com.alibaba.cloud.ai.autoconfigure.dashscope.DashScopeAutoConfiguration
+      - org.springframework.ai.autoconfigure.openai.OpenAiAutoConfiguration
+      - org.springframework.ai.autoconfigure.azure.openai.AzureOpenAiAutoConfiguration
+      - org.springframework.ai.autoconfigure.oci.genai.OCIGenAiAutoConfiguration
+      - org.springframework.ai.autoconfigure.stabilityai.StabilityAiImageAutoConfiguration
+      - org.springframework.ai.autoconfigure.transformers.TransformersEmbeddingModelAutoConfiguration
+      - org.springframework.ai.autoconfigure.huggingface.HuggingfaceChatAutoConfiguration
+      - org.springframework.ai.autoconfigure.vertexai.gemini.VertexAiGeminiAutoConfiguration
+      - org.springframework.ai.autoconfigure.vertexai.embedding.VertexAiEmbeddingAutoConfiguration
+      - org.springframework.ai.autoconfigure.bedrock.cohere.BedrockCohereEmbeddingAutoConfiguration
+      - org.springframework.ai.autoconfigure.bedrock.titan.BedrockTitanEmbeddingAutoConfiguration
+      - org.springframework.ai.autoconfigure.bedrock.converse.BedrockConverseProxyChatAutoConfiguration
+      - org.springframework.ai.autoconfigure.ollama.OllamaAutoConfiguration
+      - org.springframework.ai.autoconfigure.mistralai.MistralAiAutoConfiguration
+      - org.springframework.ai.autoconfigure.vectorstore.oracle.OracleVectorStoreAutoConfiguration
+      - org.springframework.ai.autoconfigure.vectorstore.pgvector.PgVectorStoreAutoConfiguration
+      - org.springframework.ai.autoconfigure.vectorstore.pinecone.PineconeVectorStoreAutoConfiguration
+      - org.springframework.ai.autoconfigure.vectorstore.milvus.MilvusVectorStoreAutoConfiguration
+      - org.springframework.ai.autoconfigure.vectorstore.redis.RedisVectorStoreAutoConfiguration
+      - org.springframework.ai.autoconfigure.vectorstore.chroma.ChromaVectorStoreAutoConfiguration
+      - org.springframework.ai.autoconfigure.vectorstore.azure.AzureVectorStoreAutoConfiguration
+      - org.springframework.ai.autoconfigure.vectorstore.weaviate.WeaviateVectorStoreAutoConfiguration
+      - org.springframework.ai.autoconfigure.vectorstore.neo4j.Neo4jVectorStoreAutoConfiguration
+      - org.springframework.ai.autoconfigure.vectorstore.qdrant.QdrantVectorStoreAutoConfiguration
+      - org.springframework.ai.autoconfigure.vectorstore.hanadb.HanaCloudVectorStoreAutoConfiguration
+      - org.springframework.ai.autoconfigure.vectorstore.cosmosdb.CosmosDBVectorStoreAutoConfiguration
+      - org.springframework.ai.autoconfigure.vectorstore.mariadb.MariaDbStoreAutoConfiguration
+      - org.springframework.ai.autoconfigure.postgresml.PostgresMlAutoConfiguration
+      - org.springframework.ai.autoconfigure.vectorstore.mongo.MongoDBAtlasVectorStoreAutoConfiguration
+      - org.springframework.ai.autoconfigure.anthropic.AnthropicAutoConfiguration
+      - org.springframework.ai.autoconfigure.watsonxai.WatsonxAiAutoConfiguration
+      - org.springframework.ai.autoconfigure.vectorstore.elasticsearch.ElasticsearchVectorStoreAutoConfiguration
+      - org.springframework.ai.autoconfigure.vectorstore.gemfire.GemFireVectorStoreAutoConfiguration
+      - org.springframework.ai.autoconfigure.vectorstore.cassandra.CassandraVectorStoreAutoConfiguration
+      - org.springframework.ai.autoconfigure.zhipuai.ZhiPuAiAutoConfiguration
+      - org.springframework.ai.autoconfigure.vectorstore.typesense.TypesenseVectorStoreAutoConfiguration
+      - org.springframework.ai.autoconfigure.vectorstore.opensearch.OpenSearchVectorStoreAutoConfiguration
+      - org.springframework.ai.autoconfigure.moonshot.MoonshotAutoConfiguration
+      - org.springframework.ai.autoconfigure.qianfan.QianFanAutoConfiguration
+      - org.springframework.ai.autoconfigure.minimax.MiniMaxAutoConfiguration
+      - org.springframework.ai.autoconfigure.chat.memory.cassandra.CassandraChatMemoryAutoConfiguration
+
+# 自定义 AI 配置（厂商 api-key 走数据库 ai_api_key 表，此处仅保留结构）
+cherryim:
+  ai:
+    deepseek:
+      enable: false
+      api-key: sk-xxx
+      model: deepseek-chat
+      temperature: 0.7
+      max-tokens: 4096
+      top-p: 1.0
+    doubao:
+      enable: false
+      api-key: sk-xxx
+      model: doubao-pro-4k
+      temperature: 0.7
+      max-tokens: 4096
+      top-p: 1.0
+    siliconflow:
+      enable: false
+      api-key: sk-xxx
+      model: Qwen/Qwen2.5-7B-Instruct
+      temperature: 0.7
+      max-tokens: 4096
+      top-p: 1.0
+    hunyuan:
+      enable: false
+      api-key: sk-xxx
+      base-url: https://api.hunyuan.cloud.tencent.com/v1
+      model: hunyuan-lite
+      temperature: 0.7
+      max-tokens: 4096
+      top-p: 1.0
+    xinghuo:
+      enable: false
+      app-id: xxx
+      app-key: xxx
+      secret-key: xxx
+      model: generalv3.5
+      temperature: 0.7
+      max-tokens: 4096
+      top-p: 1.0
+    baichuan:
+      enable: false
+      api-key: sk-xxx
+      model: Baichuan2-Turbo
+      temperature: 0.7
+      max-tokens: 4096
+      top-p: 1.0
+    openrouter:
+      enable: false
+      api-key: sk-xxx
+      base-url: https://openrouter.ai/api
+      model: openai/gpt-3.5-turbo
+      temperature: 0.7
+      max-tokens: 4096
+      top-p: 1.0
+    midjourney:
+      enable: false
+      base-url: http://127.0.0.1:8080
+      api-key: xxx
+      notify-url: http://127.0.0.1:48080/admin-api/ai/image/midjourney/notify
+    suno:
+      enable: false
+      base-url: http://127.0.0.1:8080

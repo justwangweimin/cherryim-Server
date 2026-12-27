@@ -23,6 +23,7 @@ import com.cherryim.flex.ai.mapper.model.AiChatMapper;
 import com.cherryim.flex.ai.utils.BeanUtils;
 import dev.tinyflow.core.Tinyflow;
 import jakarta.annotation.Resource;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.image.ImageModel;
@@ -42,14 +43,14 @@ import static com.cherryim.flex.ai.utils.ServiceExceptionUtil.exception;
  *
  * @author 乾乾
  */
-@Service
+@Service(AiModelService.BEAN_NAME)
 @Validated
 public class AiModelServiceImpl implements AiModelService {
 
 	@Resource
 	private AiApiKeyService apiKeyService;
 
-	@Resource
+	@Autowired
 	private AiChatMapper modelMapper;
 
 	@Resource

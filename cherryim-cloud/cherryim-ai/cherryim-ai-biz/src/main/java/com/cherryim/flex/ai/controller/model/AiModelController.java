@@ -33,7 +33,7 @@ import static com.cherryim.basic.utils.collection.CollectionUtils.convertList;
 @Validated
 public class AiModelController {
 
-	@Resource
+	@Resource(name = AiModelService.BEAN_NAME)
 	private AiModelService modelService;
 
 	@Resource

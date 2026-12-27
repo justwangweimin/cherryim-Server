@@ -23,7 +23,7 @@ public class FeedParam extends OperParam {
 	private Long id;
 
 	@Schema(description = "朋友圈文案")
-	@Size(min = 1, max = 2000, message = "朋友圈文案必须在1到2000个字符之间")
+	@Size(max = 2000, message = "朋友圈文案最多2000个字符")
 	private String content;
 
 	/**
@@ -52,4 +52,18 @@ public class FeedParam extends OperParam {
 
 	@Schema(description = "permission 限制的标签id")
 	private List<Long> targetIds;
+
+	@Schema(description = "位置文案，例如 江苏镇江")
+	@Size(max = 100, message = "位置文案最多100个字符")
+	private String location;
+
+	/**
+	 * 可见时间窗：all 全部可见 / halfYear 半年可见 / threeDays 三天可见
+	 */
+	@Schema(description = "可见时间窗 all -> 全部 halfYear -> 半年 threeDays -> 三天")
+	@Pattern(regexp = "^(all|halfYear|threeDays)$", message = "请选择正确的时间窗（all/halfYear/threeDays）")
+	private String visibleScope;
+
+	@Schema(description = "@提醒的用户id列表")
+	private List<Long> mentionUids;
 }

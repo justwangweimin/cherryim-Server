@@ -43,6 +43,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
+import org.springframework.web.client.RestClient;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
@@ -379,5 +380,15 @@ public class AiAutoConfiguration {
 				.disable(tools.jackson.databind.SerializationFeature.FAIL_ON_EMPTY_BEANS)
 				.disable(tools.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
 				.addModule(cherryimJacksonModule);
+	}
+
+	/**
+	 * Spring Boot 4 no longer auto-provides RestClient.Builder, but several spring-ai
+	 * auto-configurations require it. Provide a default instance for monolith mode.
+	 */
+	@Bean
+	@ConditionalOnMissingBean(RestClient.Builder.class)
+	public RestClient.Builder restClientBuilder() {
+		return RestClient.builder();
 	}
 }

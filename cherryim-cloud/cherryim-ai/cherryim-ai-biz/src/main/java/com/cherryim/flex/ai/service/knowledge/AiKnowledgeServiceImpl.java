@@ -33,7 +33,7 @@ public class AiKnowledgeServiceImpl implements AiKnowledgeService {
     @Resource
     private AiKnowledgeMapper knowledgeMapper;
 
-    @Resource
+    @Resource(name = AiModelService.BEAN_NAME)
     private AiModelService modelService;
 
     @Override

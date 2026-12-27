@@ -32,6 +32,7 @@ public enum WSReqTypeEnum {
 	WEBRTC_SIGNAL(14,"信令消息"),
 	ACK(15, "消息确认接收ack"),
 	READ(16, "消息已读"),
+	LIVE_SIGNAL(17, "直播信令"),
     ;
 
     private final Integer type;

@@ -23,9 +23,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.socket.CloseStatus;
+import org.springframework.web.reactive.socket.WebSocketMessage;
 import org.springframework.web.reactive.socket.WebSocketSession;
-import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import reactor.core.publisher.Sinks;
 import reactor.core.scheduler.Schedulers;
 
 import java.time.Duration;
@@ -70,6 +71,10 @@ public class SessionManager {
 	public final ConcurrentHashMap<String, Long> SESSION_USER_MAP = new ConcurrentHashMap<>();
 	// uid → (clientId → 会话集合) 管理的是单个用户在此服务上所有ws链接，CopyOnWriteArrayList 频繁写入性能较差 所以用Set
 	private final ConcurrentHashMap<Long, Map<String, Set<WebSocketSession>>> USER_DEVICE_SESSION_MAP = new ConcurrentHashMap<>();
+	// sessionId → 该会话唯一的长生命周期发送通道
+	// Spring WebFlux 的 WebSocketSession.send() 全局只允许调用一次(内部 AtomicBoolean sendCalled)，
+	// 因此必须在会话注册时订阅一次 send(sink.asFlux())，后续所有消息改为向 sink 写入
+	private final ConcurrentHashMap<String, Sinks.Many<WebSocketMessage>> SESSION_SINK_MAP = new ConcurrentHashMap<>();
 
 	public void setAcceptingNewConnections(boolean accepting) {
 		acceptingNewConnections.set(accepting);
@@ -111,6 +116,9 @@ public class SessionManager {
 
 	// 注册会话
 	public void registerSession(WebSocketSession session, String clientId, Long uid) {
+		// 0. 建立该会话唯一的发送通道(必须在会话生命周期内只调用一次 session.send)
+		openSendChannel(session, clientId, uid);
+
 		// 1. 设备级会话注册
 		USER_DEVICE_SESSION_MAP.compute(uid, (key, deviceMap) -> {
 			if (deviceMap == null) deviceMap = new ConcurrentHashMap<>();
@@ -335,6 +343,83 @@ public class SessionManager {
 	}
 
 	/**
+	 * 为会话建立唯一的长生命周期发送通道
+	 * <p>
+	 * Spring WebFlux 的 WebSocketSession#send 全生命周期只允许调用一次，
+	 * 因此这里在会话注册阶段订阅一次，后续所有下行消息统一走 Sinks 写入。
+	 */
+	private void openSendChannel(WebSocketSession session, String clientId, Long uid) {
+		String sessionId = session.getId();
+		if (SESSION_SINK_MAP.containsKey(sessionId)) {
+			return;
+		}
+		// unicast: 单订阅者(即 session.send 的那一次订阅)
+		Sinks.Many<WebSocketMessage> sink = Sinks.many().unicast().onBackpressureBuffer();
+		Sinks.Many<WebSocketMessage> exists = SESSION_SINK_MAP.putIfAbsent(sessionId, sink);
+		if (exists != null) {
+			return;
+		}
+		session.send(sink.asFlux())
+				.subscribe(
+						sent -> {
+						},
+						e -> {
+							log.warn("发送通道异常: sessionId={}, clientId={}, uid={}", sessionId, clientId, uid, e);
+							SESSION_SINK_MAP.remove(sessionId);
+						},
+						() -> SESSION_SINK_MAP.remove(sessionId)
+				);
+	}
+
+	/**
+	 * 向指定会话写入一条消息
+	 *
+	 * @return 是否写入成功
+	 */
+	private boolean emit(WebSocketSession session, WsBaseResp<?> resp, Long uid, String clientId) {
+		String sessionId = session.getId();
+		Sinks.Many<WebSocketMessage> sink = SESSION_SINK_MAP.get(sessionId);
+		if (sink == null) {
+			// 通道缺失(例如注册前/被清理)时补建一次，避免消息直接丢失
+			openSendChannel(session, clientId, uid);
+			sink = SESSION_SINK_MAP.get(sessionId);
+			if (sink == null) {
+				log.warn("发送通道不可用: uid={}, clientId={}, sessionId={}", uid, clientId, sessionId);
+				return false;
+			}
+		}
+		WebSocketMessage message = session.textMessage(JsonUtil.toJson(resp));
+		// Sinks 写入非线程安全，此处对单个会话串行化；失败时重试一次
+		Sinks.EmitResult result;
+		synchronized (sink) {
+			result = sink.tryEmitNext(message);
+			if (result == Sinks.EmitResult.FAIL_NON_SERIALIZED) {
+				result = sink.tryEmitNext(message);
+			}
+		}
+		if (result.isFailure()) {
+			if (result == Sinks.EmitResult.FAIL_TERMINATED || result == Sinks.EmitResult.FAIL_CANCELLED) {
+				// 通道已终结，说明该会话正在下线，移除后按离线处理
+				log.info("发送通道已关闭: uid={}, clientId={}, sessionId={}, result={}", uid, clientId, sessionId, result);
+			} else {
+				log.warn("写入发送通道失败: uid={}, clientId={}, sessionId={}, result={}", uid, clientId, sessionId, result);
+			}
+			return false;
+		}
+		return true;
+	}
+
+	/**
+	 * 关闭并移除会话发送通道
+	 */
+	private void closeSendChannel(String sessionId) {
+		Sinks.Many<WebSocketMessage> sink = SESSION_SINK_MAP.remove(sessionId);
+		if (sink != null) {
+			sink.tryEmitComplete();
+		}
+	}
+
+	/**
 	 * 精确推送到当前服务上的连接
 	 * @param uid 要推送的用户id
 	 * @param clientId 当前用户的指纹
@@ -348,16 +433,14 @@ public class SessionManager {
 			Set<WebSocketSession> sessions = deviceMap.get(clientId);
 			if (CollUtil.isEmpty(sessions)) return Mono.empty();
 
-			return Flux.fromIterable(sessions)
-					.filter(WebSocketSession::isOpen)
-					.flatMap(session ->
-							session.send(Mono.just(session.textMessage(JsonUtil.toJson(resp)))
-									.onErrorResume(e -> {
-										log.error("发送失败: uid={}, clientId={}, sessionId={}", uid, clientId, session.getId(), e);
-										return Mono.empty();
-									})// 将 Mono<Void> 转为 Mono<Void>
-							))
-					.then();
+			// 发送改为写入各自会话的通道，不再重复调用 session.send()
+			for (WebSocketSession session : sessions) {
+				if (!session.isOpen()) {
+					continue;
+				}
+				emit(session, resp, uid, clientId);
+			}
+			return Mono.empty();
 		});
 	}
 
@@ -397,6 +480,8 @@ public class SessionManager {
 		SESSION_USER_MAP.clear();
 		SESSION_CLIENT_MAP.clear();
 		USER_DEVICE_SESSION_MAP.clear();
+		SESSION_SINK_MAP.values().forEach(Sinks.Many::tryEmitComplete);
+		SESSION_SINK_MAP.clear();
 
 		// 6. 清理路由与节点
 		nacosSessionRegistry.cleanupNodeRoutes("");
@@ -436,6 +521,10 @@ public class SessionManager {
 	 * @param session 当前会话
 	 */
 	public void cleanupSession(WebSocketSession session) {
+		if (session != null) {
+			// 无论当前是否仍 open，都释放发送通道，避免通道泄漏
+			closeSendChannel(session.getId());
+		}
 		if (session != null && !session.isOpen()) {
 			session.close(CloseStatus.GOING_AWAY)
 					.subscribeOn(Schedulers.boundedElastic())

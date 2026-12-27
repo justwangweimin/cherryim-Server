@@ -42,3 +42,6 @@ docker/redis/**
 ### 本地构建日志（非源码）###
 *.log
 build-status.txt
+
+### 本地备份文件（非源码）###
+*.bak*

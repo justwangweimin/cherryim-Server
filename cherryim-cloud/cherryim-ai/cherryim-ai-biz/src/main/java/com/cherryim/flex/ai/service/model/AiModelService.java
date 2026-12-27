@@ -28,6 +28,11 @@ import java.util.Map;
 public interface AiModelService {
 
     /**
+     * Bean 名称：与 IM 的 ModelService 区分，避免单体模式同名冲突
+     */
+    String BEAN_NAME = "aiModelServiceImpl";
+
+    /**
      * 创建模型
      *
      * @param createReqVO 创建信息

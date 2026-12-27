@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.cherryim.flex.im.core.user.mapper.TargetMapper">
+<mapper namespace="com.cherryim.flex.im.core.user.mapper.FeedMapper">
 
-    <select id="getDetail" resultType="com.cherryim.flex.im.core.user.mapper.FeedMapper">
-        SELECT content, uid, media_type, create_time, id
-        FROM im_feed WHERE id = #{id}
+    <select id="getDetail" resultType="com.cherryim.flex.im.domain.vo.req.feed.FeedVo">
+        SELECT id, uid, content, permission, media_type, location, visible_scope, mention_uids, create_time
+        FROM im_feed WHERE id = #{id} AND is_del = 0
     </select>
 </mapper>

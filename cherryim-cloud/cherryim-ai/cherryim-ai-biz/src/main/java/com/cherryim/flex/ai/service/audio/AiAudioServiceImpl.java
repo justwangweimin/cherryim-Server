@@ -43,7 +43,7 @@ public class AiAudioServiceImpl implements AiAudioService {
     @Resource
     private AiAudioMapper audioMapper;
 
-    @Resource
+    @Resource(name = AiModelService.BEAN_NAME)
     private AiModelService modelService;
 
     @Resource

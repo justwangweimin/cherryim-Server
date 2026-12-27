@@ -68,7 +68,7 @@ import static com.cherryim.flex.ai.utils.ServiceExceptionUtil.exception;
 @Slf4j
 public class AiImageServiceImpl implements AiImageService {
 
-    @Resource
+    @Resource(name = AiModelService.BEAN_NAME)
     private AiModelService modelService;
 
     @Resource

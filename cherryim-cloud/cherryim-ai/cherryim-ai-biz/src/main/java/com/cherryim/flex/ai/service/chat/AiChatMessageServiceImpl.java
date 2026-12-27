@@ -133,7 +133,9 @@ public class AiChatMessageServiceImpl implements AiChatMessageService {
 		// 1.3 检查并扣减模型使用次数
 		modelUsageService.checkAndDeductUsage(userId, model);
 
-		ChatModel chatModel = modalService.getChatModel(model.getId());
+		// 注意：此处不再无条件构建 Spring AI 客户端。
+		// 走 ChatCallStrategy 的平台（如 OpenAI 兼容接口）全程使用纯 HTTP 调用，
+		// 仅在策略缺失或调用失败兜底时才需要 Spring AI 客户端，故改为惰性构建。
 
 		// 2. 知识库找回
 		List<AiKnowledgeSegmentSearchRespBO> knowledgeSegments = recallKnowledgeSegment(sendReqVO.getContent(), conversation);
@@ -171,12 +173,14 @@ public class AiChatMessageServiceImpl implements AiChatMessageService {
 				answerContent = stripReasoningTags(StrUtil.nullToDefault(result.content, ""));
 				reasoningContent = Boolean.TRUE.equals(sendReqVO.getReasoningEnabled()) ? StrUtil.nullToDefault(result.reasoning, "") : "";
 			} catch (Exception e) {
+				ChatModel chatModel = modalService.getChatModel(model.getId());
 				ChatResponse chatResponse = chatModel.call(prompt);
 				String rawContentFallback = chatResponse.getResult().getOutput().getText();
 				answerContent = stripReasoningTags(StrUtil.nullToDefault(rawContentFallback, ""));
 				reasoningContent = Boolean.TRUE.equals(sendReqVO.getReasoningEnabled()) ? extractReasoningFromText(rawContentFallback) : null;
 			}
 		} else {
+			ChatModel chatModel = modalService.getChatModel(model.getId());
 			ChatResponse chatResponse = chatModel.call(prompt);
 			String rawContent = chatResponse.getResult().getOutput().getText();
 			answerContent = stripReasoningTags(StrUtil.nullToDefault(rawContent, ""));
@@ -228,7 +232,9 @@ public class AiChatMessageServiceImpl implements AiChatMessageService {
 		// 1.3 检查并扣减模型使用次数
 		modelUsageService.checkAndDeductUsage(userId, model);
 
-		StreamingChatModel chatModel = modalService.getChatModel(model.getId());
+		// 注意：此处不再无条件构建 Spring AI 客户端。
+		// 走 ChatStreamingStrategy 的平台（如 OpenAI 兼容接口）全程使用纯 HTTP SSE 调用，
+		// Spring AI 客户端仅用于“无策略”与“流式异常兜底”两条路径，故改为按需构建。
 
 		// 1.2.1 会话 Token 预算校验：累计 tokenUsage 超过模型 maxTokens 则拒绝
 		if (model.getMaxTokens() != null && conversation.getTokenUsage() != null
@@ -315,7 +321,8 @@ public class AiChatMessageServiceImpl implements AiChatMessageService {
 						}
 					}).doOnError(throwable -> log.error("[sendChatMessageStream][userId({}) sendReqVO({}) 发生异常]", userId, sendReqVO, throwable))
 					.onErrorResume(error -> {
-						Flux<ChatResponse> streamResponse = chatModel.stream(prompt);
+						StreamingChatModel fallbackModel = modalService.getChatModel(model.getId());
+						Flux<ChatResponse> streamResponse = fallbackModel.stream(prompt);
 						StringBuffer fbContentBuffer = new StringBuffer();
 						StringBuffer fbReasoningBuffer = new StringBuffer();
 						return streamResponse.map(chunk -> {
@@ -382,7 +389,9 @@ public class AiChatMessageServiceImpl implements AiChatMessageService {
 					});
 		}
 
-		Flux<ChatResponse> streamResponse = chatModel.stream(prompt);
+		// 惰性构建：仅当平台没有专用流式策略时，才走 Spring AI 兜底，避免正常链路因 Spring AI 兼容性问题失败
+		StreamingChatModel noStrategyChatModel = modalService.getChatModel(model.getId());
+		Flux<ChatResponse> streamResponse = noStrategyChatModel.stream(prompt);
 
 		StringBuffer contentBuffer = new StringBuffer();
 		StringBuffer reasoningBuffer = new StringBuffer();

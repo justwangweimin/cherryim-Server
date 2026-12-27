@@ -68,7 +68,7 @@ public class AiKnowledgeSegmentServiceImpl implements AiKnowledgeSegmentService 
     @Resource
     @Lazy // 延迟加载，避免循环依赖
     private AiKnowledgeDocumentService knowledgeDocumentService;
-    @Resource
+    @Resource(name = AiModelService.BEAN_NAME)
     private AiModelService modelService;
 
     @Resource

@@ -23,4 +23,13 @@ public class Feed extends SuperEntity<Long> {
 
 	@Schema(description = "朋友圈内容类型（0: 纯文字 1: 图片, 2: 视频）")
 	private Integer mediaType;
+
+	@Schema(description = "位置信息，展示在动态下方的地点文案")
+	private String location;
+
+	@Schema(description = "可见时间窗 all -> 全部 halfYear -> 半年 threeDays -> 三天")
+	private String visibleScope;
+
+	@Schema(description = "@提醒的用户ID，英文逗号分隔")
+	private String mentionUids;
 }

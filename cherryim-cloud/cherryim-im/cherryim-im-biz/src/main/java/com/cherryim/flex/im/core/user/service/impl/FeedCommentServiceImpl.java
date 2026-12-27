@@ -93,9 +93,14 @@ public class FeedCommentServiceImpl implements FeedCommentService {
             throw new BizException("评论不存在");
         }
 
-        // 2. 校验权限
-        if (!comment.getUid().equals(uid)) {
-            throw new BizException("无权删除该评论");
+        // 2. 校验权限：评论作者本人，或该条朋友圈的作者，都可以删除评论
+        boolean isCommentOwner = Objects.equals(comment.getUid(), uid);
+        if (!isCommentOwner) {
+            Feed feed = feedDao.getById(comment.getFeedId());
+            boolean isFeedOwner = Objects.nonNull(feed) && Objects.equals(feed.getUid(), uid);
+            if (!isFeedOwner) {
+                throw new BizException("无权删除该评论");
+            }
         }
 
         // 3. 逻辑删除评论

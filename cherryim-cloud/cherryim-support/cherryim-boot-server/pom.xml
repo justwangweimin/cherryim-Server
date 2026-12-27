@@ -51,6 +51,12 @@
             <artifactId>cherryim-system-controller</artifactId>
             <version>${cherryim-project.version}</version>
         </dependency>
+        <!-- 单体模式补齐 ai 服务：客户端依赖 ai/chat/conversation/page 等接口 -->
+        <dependency>
+            <groupId>com.cherryim.flex</groupId>
+            <artifactId>cherryim-ai-boot-impl</artifactId>
+            <version>${cherryim-project.version}</version>
+        </dependency>
         <dependency>
             <groupId>com.cherryim.flex</groupId>
             <artifactId>cherryim-ws-biz</artifactId>

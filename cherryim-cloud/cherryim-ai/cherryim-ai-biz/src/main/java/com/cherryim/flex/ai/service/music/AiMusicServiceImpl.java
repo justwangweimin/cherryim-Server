@@ -43,7 +43,7 @@ import static com.cherryim.basic.utils.collection.CollectionUtils.convertList;
 @Slf4j
 public class AiMusicServiceImpl implements AiMusicService {
 
-    @Resource
+    @Resource(name = AiModelService.BEAN_NAME)
     private AiModelService modelService;
 
     @Resource

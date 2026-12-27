@@ -24,7 +24,7 @@ public class AiModelUsageServiceImpl implements AiModelUsageService {
 	@Resource
 	private AiModelUsageRecordMapper usageRecordMapper;
 
-	@Resource
+	@Resource(name = AiModelService.BEAN_NAME)
 	private AiModelService modelService;
 
 	@Override
