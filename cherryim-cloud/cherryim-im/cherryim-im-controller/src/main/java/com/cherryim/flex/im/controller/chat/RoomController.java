@@ -36,6 +36,7 @@ import com.cherryim.flex.im.domain.vo.request.room.ReadAnnouncementsParam;
 import com.cherryim.flex.im.domain.vo.request.room.RoomGroupReq;
 import com.cherryim.flex.im.domain.vo.response.ChatMemberListResp;
 import com.cherryim.flex.im.domain.vo.response.MemberResp;
+import com.cherryim.flex.im.core.chat.service.E2eeGroupService;
 import com.cherryim.flex.im.core.chat.service.RoomAppService;
 import com.cherryim.flex.im.domain.vo.req.MergeMessageReq;
 import com.cherryim.flex.model.entity.ws.ChatMemberResp;
@@ -53,6 +54,18 @@ import java.util.List;
 public class RoomController {
     @Resource
     private RoomAppService roomService;
+
+    @Resource
+    private E2eeGroupService e2eeGroupService;
+
+    /** 群成员变更后推进 Sender Keys epoch，使旧成员无法解密后续群消息。 */
+    private void bumpGroupEpochSafely(Long roomId, Long operatorUid) {
+        try {
+            e2eeGroupService.bumpEpoch(roomId, operatorUid);
+        } catch (Exception e) {
+            log.error("[e2ee-group] bump epoch failed for room {}", roomId, e);
+        }
+    }
 
     @GetMapping("/group/detail")
     @Operation(summary ="群组详情")
@@ -99,13 +112,16 @@ public class RoomController {
     public R<Void> delMember(@Valid @RequestBody MemberDelReq request) {
         Long uid = ContextUtil.getUid();
         roomService.delMember(uid, request);
+        bumpGroupEpochSafely(request.getRoomId(), uid);
         return R.success();
     }
 
     @DeleteMapping("/group/member/exit")
     @Operation(summary ="退出群聊 | 解散群聊")
     public R<Boolean> exitGroup(@Valid @RequestBody MemberExitReq request) {
-		roomService.exitGroup(false, ContextUtil.getUid(), request);
+        Long uid = ContextUtil.getUid();
+		roomService.exitGroup(false, uid, request);
+        bumpGroupEpochSafely(request.getRoomId(), uid);
         return R.success();
     }
 
@@ -136,6 +152,7 @@ public class RoomController {
     public R<Void> addMember(@Valid @RequestBody MemberAddReq request) {
         Long uid = ContextUtil.getUid();
         roomService.addMember(uid, request);
+        bumpGroupEpochSafely(request.getRoomId(), uid);
         return R.success();
     }
 

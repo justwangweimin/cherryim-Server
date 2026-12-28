@@ -72,6 +72,13 @@ public class WsAdapter {
         return wsBaseResp;
     }
 
+    public static WsBaseResp<?> buildSenderKeyEpoch(Long roomId, long epoch) {
+        WsBaseResp<Object> wsBaseResp = new WsBaseResp<>();
+        wsBaseResp.setType(WSRespTypeEnum.SENDER_KEY_EPOCH.getType());
+        wsBaseResp.setData(java.util.Map.of("roomId", roomId + "", "epoch", epoch + ""));
+        return wsBaseResp;
+    }
+
     public static WsBaseResp<ChatMessageResp> buildMsgSend(ChatMessageResp msgResp) {
         WsBaseResp<ChatMessageResp> wsBaseResp = new WsBaseResp<>();
         wsBaseResp.setType(WSRespTypeEnum.RECEIVE_MESSAGE.getType());
