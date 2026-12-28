@@ -5,6 +5,7 @@ import com.cherryim.flex.im.domain.vo.security.SecurityChainVerifyVO;
 import com.cherryim.flex.im.domain.vo.security.SecurityEventReportReq;
 import com.cherryim.flex.im.domain.vo.security.SecurityEventVO;
 import lombok.SneakyThrows;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
@@ -46,6 +47,10 @@ public class SecurityEventServiceImpl implements SecurityEventService {
             .build();
 
     private final JdbcTemplate jdbcTemplate;
+
+    /** P2 告警 Webhook：可选依赖，单测直接构造时为 null。 */
+    @Autowired(required = false)
+    private com.cherryim.flex.im.core.chat.service.AlertWebhookService alertWebhookService;
 
     public SecurityEventServiceImpl(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
@@ -123,7 +128,11 @@ public class SecurityEventServiceImpl implements SecurityEventService {
                 req.getEventId(), uid, req.getRoomId(), req.getEventType(), severity,
                 req.getDeviceId(), req.getClientTs(), req.getDetailJson(), req.getSignature(),
                 prevHash, rowHash);
-        return findByEventId(req.getEventId());
+        SecurityEventVO inserted = findByEventId(req.getEventId());
+        if (alertWebhookService != null) {
+            alertWebhookService.maybeAlert(inserted);
+        }
+        return inserted;
     }
 
     @Override

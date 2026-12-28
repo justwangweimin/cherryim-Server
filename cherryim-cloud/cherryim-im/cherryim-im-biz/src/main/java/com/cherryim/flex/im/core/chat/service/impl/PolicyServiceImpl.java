@@ -40,7 +40,9 @@ public class PolicyServiceImpl implements PolicyService {
               "gesture": {"enabled": true, "shortcut": "Ctrl+Alt+Shift+P", "neutralPromptTitle": "身份验证"},
               "screenshot": {"enabled": true, "prevent": true, "destroyOnDetect": true, "severity": "CONFIRMED"},
               "watermark": {"enabled": true, "opacity": 0.1, "includeAccount": true, "includeDevice": true, "includeMinute": true},
-              "violation": {"alert": true, "destroy": true, "audit": true, "threshold": 3}
+              "violation": {"alert": true, "destroy": true, "audit": true, "threshold": 3, "alertWebhook": {"enabled": false, "url": "", "minSeverity": "CONFIRMED", "dedupMinutes": 30}},
+              "envGuard": {"blockDebugger": true, "blockProcesses": ["frida", "xposedbridge", "cheatengine"], "warnProcesses": ["obs", "wireshark", "teamviewer"]},
+              "clipboard": {"clearAfterSeconds": 30, "blockExternalRead": false}
             }""";
 
     private final JdbcTemplate jdbcTemplate;
