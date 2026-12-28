@@ -8,6 +8,7 @@ import com.cherryim.flex.im.core.chat.service.cache.RoomCache;
 import com.cherryim.flex.im.domain.entity.Message;
 import com.cherryim.flex.im.domain.entity.Room;
 import com.cherryim.flex.im.domain.entity.UserFriend;
+import com.cherryim.flex.im.domain.enums.RoomTypeEnum;
 import com.cherryim.flex.im.core.user.dao.UserFriendDao;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -70,6 +71,7 @@ class LifecycleDeleteServiceTest {
     private void mockSingleRoom() {
         Room room = new Room();
         room.setId(ROOM_ID);
+        room.setType(RoomTypeEnum.FRIEND.getType());
         doReturn(room).when(roomCache).get(ROOM_ID);
         UserFriend rel = new UserFriend();
         rel.setRoomId(ROOM_ID);
@@ -98,6 +100,11 @@ class LifecycleDeleteServiceTest {
 
     @Test
     void deleteMessage_whenOperatorNotInRoom_throwsAndDoesNotTouch() {
+        // 房间存在且为单聊，但操作者不在好友关系里 → 真正覆盖「非成员删除被拒」分支
+        Room room = new Room();
+        room.setId(ROOM_ID);
+        room.setType(RoomTypeEnum.FRIEND.getType());
+        doReturn(room).when(roomCache).get(ROOM_ID);
         doReturn(null).when(userFriendDao).getByRoomId(ROOM_ID, UID_A);
         doReturn(message()).when(messageDao).getById(MSG_ID);
 

@@ -104,8 +104,7 @@ class PolicyServiceTest {
 
     @Test
     void updatePolicy_invalidJson_rejected() {
-        when(jdbcTemplate.queryForList(contains("FROM im_policy")))
-                .thenReturn(List.of(Map.of("id", 1L, "version", 3L)));
+        // 实现先校验 JSON 再查库，此处不打桩，避免 strict stubs 报未使用桩
         PolicyUpdateReq req = new PolicyUpdateReq();
         req.setPolicyJson("{not valid json");
 
