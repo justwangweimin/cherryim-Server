@@ -35,7 +35,12 @@ public class PolicyServiceImpl implements PolicyService {
               "lifecycle": {"modes": [0, 1, 2, 3], "defaultMode": 0, "burnTtlOptionsMs": [3000, 5000, 10000, 30000, 60000]},
               "deleteOnExit": {"enabled": true, "gracePeriodMs": 5000, "confirmBeforeDelete": true, "bidirectional": true},
               "e2ee": {"enforced": true, "requireSafetyVerified": false},
-              "notice": {"sensitivePreview": false}
+              "notice": {"sensitivePreview": false},
+              "privacyVault": {"enabled": true, "argon2MemKiB": 65536, "argon2TimeCost": 3, "argon2Parallelism": 1, "autoLockMs": 30000, "maxFailures": 5, "lockoutMs": 60000},
+              "gesture": {"enabled": true, "shortcut": "Ctrl+Alt+Shift+P", "neutralPromptTitle": "身份验证"},
+              "screenshot": {"enabled": true, "prevent": true, "destroyOnDetect": true, "severity": "CONFIRMED"},
+              "watermark": {"enabled": true, "opacity": 0.1, "includeAccount": true, "includeDevice": true, "includeMinute": true},
+              "violation": {"alert": true, "destroy": true, "audit": true, "threshold": 3}
             }""";
 
     private final JdbcTemplate jdbcTemplate;
